@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="en" theme=>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free CSV Viewer & Editor — Sort, Filter, Find & Replace | Ceraview</title>
+  <meta name="description"
+    content="Free online CSV viewer and editor. Sort A-Z/Z-A, filter data, find & replace, highlight cells, remove duplicates, merge columns — 100% private, no install.">
+  <meta name="keywords"
+    content="csv viewer, csv editor online, sort csv, filter csv, find replace csv, remove duplicates csv, highlight csv, merge csv columns, free csv viewer">
+  <link rel="canonical" href="https://www.ceraview.com/csv.html">
+  <link rel="alternate" hreflang="en" href="https://www.ceraview.com/csv.html">
+  <link rel="alternate" hreflang="hi" href="https://www.ceraview.com/hi/csv.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ceraview.com/csv.html">
+  <link rel="stylesheet" href="styles.css">
+  <script
+    type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ceraview CSV Editor","operatingSystem":"Web","applicationCategory":"ProductivityApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════ */
+    :root {
+     --bg:#f8fafc;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --surface3: #f1f5f9;
+      --border: #e2e8f0;
+      --border2: #cbd5e1;
+      --blue: #2563eb;
+      --blue2: #1d4ed8;
+      --cyan: #0891b2;
+      --green: #059669;
+      --red: #dc2626;
+      --orange: #d97706;
+      --purple: #7c3aed;
+      --text: #1e293b;
+      --text2: #64748b;
+      --text3: #94a3b8;
+      --radius: 6px;
+      --mono: 'JetBrains Mono', monospace;
+      --ui: 'Inter', sans-serif;
+    }
+
+    [data-theme="dark"] {
+       --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2:#334155;
+      --surface3: #252b3d;
+      --border: #2d3550;
+      --border2: #3d4a6a;
+      --blue: #4f8ef7;
+      --blue2: #3a7de8;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --red: #f43f5e;
+      --orange: #f59e0b;
+      --purple: #a78bfa;
+      --text: #f1f5f9;
+      --text2:#cbd5e1;
+      --text3: #94a3b8;
+      
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--ui);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ════════════════════════════════
+   HEADER
+════════════════════════════════ */
+
+
+    /* ════════════════════════════════
+   HERO / DROP ZONE
+════════════════════════════════ */
+    .hero {
+      padding: 48px 20px 32px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    .hero h1 strong {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--text2);
+      max-width: 540px;
+      margin-inline: auto;
+      line-height: 1.7;
+    }
+
+    .dropzone {
+      max-width: 600px;
+      margin: 28px auto 0;
+      padding: 48px 24px;
+      border: 2px dashed var(--border2);
+      border-radius: 16px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: .2s;
+      text-align: center;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag {
+      border-color: var(--blue);
+      background: rgba(79, 142, 247, .04);
+    }
+
+    .dz-icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .dz-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .dz-sub {
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    .dz-sub b {
+      color: var(--blue);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* ════════════════════════════════
+   TOOLBAR  — always visible strip
+════════════════════════════════ */
+    #toolbar {
+      display: none;
+      /* shown after file load */
+      position: sticky;
+      top: 54px;
+      z-index: 200;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      flex-direction: column;
+    }
+
+    #toolbar.show {
+      display: flex;
+    }
+
+    /* ---- row 1: tool groups ---- */
+    .tb-main {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      padding: 6px 16px;
+      overflow-x: auto;
+      min-height: 64px;
+    }
+
+    .tb-main::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .tb-main::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    .tg {
+      /* tool group */
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 12px 4px;
+      border-right: 1px solid var(--border);
+    }
+
+    .tg:last-child {
+      border-right: none;
+    }
+
+    .tg-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text3);
+      text-align: center;
+      padding-bottom: 2px;
+    }
+
+    .tg-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- base button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text2);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: var(--ui);
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(79, 142, 247, .08);
+    }
+
+    .btn.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(79, 142, 247, .12);
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: var(--blue2);
+      border-color: var(--blue2);
+    }
+
+    .btn.success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn.success:hover {
+      filter: brightness(.9);
+    }
+
+    .btn.danger {
+      background: rgba(244, 63, 94, .1);
+      border-color: rgba(244, 63, 94, .35);
+      color: var(--red);
+    }
+
+    .btn.danger:hover {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .btn.warn {
+      background: rgba(245, 158, 11, .1);
+      border-color: rgba(245, 158, 11, .35);
+      color: var(--orange);
+    }
+
+    .btn.warn:hover {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange);
+    }
+
+    .btn .ic {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* ---- row 2: search + info ---- */
+    .tb-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 16px;
+      background: var(--bg);
+      border-top: 1px solid rgba(45, 53, 80, .5);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .search-box::before {
+      content: '🔍';
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 6px 10px 6px 30px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: var(--mono);
+      outline: none;
+      transition: .15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(79, 142, 247, .15);
+    }
+
+    .tb-info {
+      font-size: 11.5px;
+      color: var(--text3);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .filter-tag {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      background: rgba(245, 158, 11, .12);
+      border: 1px solid rgba(245, 158, 11, .3);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--orange);
+      cursor: pointer;
+      font-family: var(--mono);
+      transition: .15s;
+    }
+
+    .filter-tag.show {
+      display: flex;
+    }
+
+    .filter-tag:hover {
+      background: rgba(245, 158, 11, .22);
+    }
+
+    /* ════════════════════════════════
+   MODAL SYSTEM  — used for all panels
+════════════════════════════════ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .6);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn .18s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+      animation: slideUp .2s cubic-bezier(.2, .8, .3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 18px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      transition: .15s;
+    }
+
+    .modal-close:hover {
+      background: rgba(244, 63, 94, .12);
+      color: var(--red);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: .3px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 8px 11px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--mono);
+      outline: none;
+      transition: .15s;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(79, 142, 247, .15);
+    }
+
+    .field select {
+      cursor: pointer;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--text3);
+      line-height: 1.5;
+    }
+
+    /* color swatches */
+    .swatches {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: .15s;
+      flex-shrink: 0;
+    }
+
+    .swatch:hover,
+    .swatch.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
+    .modal-foot {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-result {
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--mono);
+      min-height: 16px;
+      margin-top: 2px;
+    }
+
+    .modal-result.ok {
+      color: var(--green);
+    }
+
+    .modal-result.err {
+      color: var(--red);
+    }
+
+    /* checkbox row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text2);
+    }
+
+    .check-row input {
+      accent-color: var(--blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* find nav row */
+    .find-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .find-counter {
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--mono);
+      min-width: 60px;
+    }
+
+    /* ════════════════════════════════
+   TABLE
+════════════════════════════════ */
+    .table-wrap {
+      overflow: auto;
+      padding: 12px 16px 40px;
+      flex: 1;
+    }
+
+    #dataTable {
+      border-collapse: collapse;
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    #dataTable thead tr {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    #dataTable th {
+      background: var(--surface2);
+      color: var(--text2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 0;
+      white-space: nowrap;
+      user-select: none;
+      font-family: var(--ui);
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      gap: 8px;
+      cursor: pointer;
+      transition: .13s;
+    }
+
+    .th-inner:hover {
+      background: rgba(79, 142, 247, .08);
+      color: var(--blue);
+    }
+
+    .sort-arrow {
+      font-size: 9px;
+      color: var(--text3);
+      transition: .15s;
+    }
+
+    th.sort-asc .sort-arrow {
+      color: var(--blue);
+      transform: rotate(180deg);
+    }
+
+    th.sort-desc .sort-arrow {
+      color: var(--blue);
+    }
+
+    th.rn-col,
+    th.del-col {
+      cursor: default;
+    }
+
+    th.rn-col .th-inner,
+    th.del-col .th-inner {
+      cursor: default;
+      justify-content: center;
+    }
+
+    th.rn-col .th-inner:hover,
+    th.del-col .th-inner:hover {
+      background: none;
+      color: var(--text2);
+    }
+
+    #dataTable td {
+      border: 1px solid var(--border);
+      padding: 0;
+      vertical-align: middle;
+      min-width: 80px;
+      max-width: 260px;
+      position: relative;
+    }
+
+    td.rn-cell {
+      background: var(--surface2);
+      color: var(--text3);
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 11px;
+      width: 38px;
+      min-width: 38px;
+      max-width: 38px;
+      cursor: default;
+      user-select: none;
+    }
+
+    td.del-cell {
+      width: 34px;
+      min-width: 34px;
+      max-width: 34px;
+      background: var(--surface);
+      text-align: center;
+      padding: 0;
+    }
+
+    .del-row-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 34px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      transition: .13s;
+    }
+
+    .del-row-btn:hover {
+      color: var(--red);
+      background: rgba(244, 63, 94, .08);
+    }
+
+    #dataTable tbody tr:hover td {
+      background: rgba(79, 142, 247, .03);
+    }
+
+    #dataTable tbody tr:hover td.rn-cell {
+      background: rgba(79, 142, 247, .07);
+    }
+
+    .cell-display {
+      display: block;
+      padding: 7px 10px;
+      min-height: 34px;
+      word-break: break-word;
+      cursor: text;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .cell-display:empty::after {
+      content: '—';
+      color: var(--text3);
+      font-size: 10px;
+    }
+
+    .cell-edit {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: rgba(79, 142, 247, .07);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 7px 10px;
+      min-height: 34px;
+      display: block;
+      box-shadow: inset 0 0 0 2px var(--blue);
+    }
+
+    td.is-editing {
+      box-shadow: inset 0 0 0 2px var(--blue);
+    }
+
+    /* row visibility */
+    tr.filtered {
+      display: none;
+    }
+
+    /* highlight classes */
+    .hl-yellow .cell-display {
+      background: rgba(253, 224, 71, .15) !important;
+    }
+
+    .hl-green .cell-display {
+      background: rgba(16, 185, 129, .15) !important;
+    }
+
+    .hl-red .cell-display {
+      background: rgba(244, 63, 94, .15) !important;
+    }
+
+    .hl-blue .cell-display {
+      background: rgba(79, 142, 247, .15) !important;
+    }
+
+    .hl-purple .cell-display {
+      background: rgba(167, 139, 250, .15) !important;
+    }
+
+    .hl-orange .cell-display {
+      background: rgba(245, 158, 11, .15) !important;
+    }
+
+    /* search highlight */
+    .cell-display mark {
+      background: rgba(245, 158, 11, .3);
+      color: var(--text);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    /* find focus */
+    td.find-focus {
+      box-shadow: inset 0 0 0 2px var(--cyan) !important;
+    }
+
+    /* ════════════════════════════════
+   STATUS BAR
+════════════════════════════════ */
+    .statusbar {
+      display: none;
+      /* shown after load */
+      align-items: center;
+      gap: 16px;
+      padding: 6px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text3);
+      flex-wrap: wrap;
+    }
+
+    .statusbar.show {
+      display: flex;
+    }
+
+    .statusbar b {
+      color: var(--cyan);
+    }
+
+    /* ════════════════════════════════
+   CONTENT SECTIONS
+════════════════════════════════ */
+    .section {
+      padding: 64px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -.5px;
+      margin-bottom: 8px;
+    }
+
+    .sec-sub {
+      color: var(--text2);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      opacity: 0;
+      transition: .2s;
+    }
+
+    .feat-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .feat-card:hover::before {
+      opacity: 1;
+    }
+
+    .feat-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .feat-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .feat-card p {
+      font-size: 12.5px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .use-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      list-style: none;
+    }
+
+    .use-grid li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: .15s;
+    }
+
+    .use-grid li:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 18px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--ui);
+      gap: 10px;
+      text-align: left;
+      transition: .15s;
+    }
+
+    .faq-q:hover {
+      color: var(--blue);
+    }
+
+    .faq-arr {
+      font-size: 11px;
+      color: var(--text3);
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-arr {
+      transform: rotate(180deg);
+      color: var(--blue);
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .25s ease;
+    }
+
+    .faq-body-in {
+      padding: 0 18px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 44px 20px 18px;
+      margin-top: auto;
+    }
+
+    .foot-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 28px;
+      max-width: 1100px;
+      margin: 0 auto 28px;
+    }
+
+    .foot-col h4 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text3);
+      margin-bottom: 12px;
+    }
+
+    .foot-col a {
+      display: block;
+      font-size: 13px;
+      color: var(--text2);
+      text-decoration: none;
+      margin-bottom: 8px;
+      transition: .15s;
+    }
+
+    .foot-col a:hover {
+      color: var(--blue);
+    }
+
+    .foot-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .foot-bot a {
+      color: var(--text3);
+      text-decoration: none;
+    }
+
+    .foot-bot a:hover {
+      color: var(--blue);
+    }
+
+    /* TOAST */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      color: var(--text);
+      pointer-events: auto;
+      transform: translateX(110%);
+      transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.ok {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .toast.err {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    @media (max-width: 640px) {
+      .table-wrap {
+        padding: 8px;
+      }
+
+      .section {
+        padding: 40px 14px;
+      }
+    }
+
+    /* ════════════════════════════════
+   LOADING OVERLAY
+════════════════════════════════ */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 9000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    #loadingOverlay.visible {
+      display: flex;
+      animation: fadeIn .2s ease;
+    }
+
+    .loading-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.5);
+      min-width: 320px;
+      max-width: 420px;
+      width: 90vw;
+      animation: slideUp .25s cubic-bezier(.2,.8,.3,1);
+    }
+
+    .loading-spinner {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        var(--blue) 0%,
+        var(--cyan) 40%,
+        transparent 60%
+      );
+      animation: spin 0.9s linear infinite;
+      position: relative;
+    }
+
+    .loading-spinner::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+
+    .loading-filename {
+      font-size: 12.5px;
+      color: var(--text2);
+      font-family: var(--mono);
+      text-align: center;
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .loading-progress-wrap {
+      width: 100%;
+      background: var(--surface2);
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .loading-progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      width: 0%;
+      transition: width 0.18s ease;
+    }
+
+    .loading-status {
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--mono);
+      text-align: center;
+    }
+   @media (max-width: 480px) {
+    nav {
+        display: none !important;
+        /* flex-direction: row; */
+        /* gap: 8px; */
+    }
+}
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════
+  HEADER
+═══════════════════════════════════════ -->
+  <header class="header">
+    <a href="index.html" class="logo">
+      <img src="img/icon.png" alt="Ceraview Logo">
+    </a>
+    <nav id="header-right">
+      <a href="index.html">Home</a>
+      <a href="free-csv-viewer-online.html" class="active">CSV Editor</a>
+      <a href="free-xlsx-viewer-online.html">XLSX</a>
+      <a href="free-vcf-viewer-online.html">VCF</a>
+      <a href="online-word-editor.html">Word</a>
+      <a href="sketch-board.html">Sketch</a>
+      <a href="notepad.html">Notepad</a>
+    </nav>
+      <button class="menu-toggle" id="menuToggle" title="Open menu" aria-label="Toggle menu">☰</button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+      </button>
+  </header>
+
+  <!-- ═══════════════════════════════════════
+  HERO
+═══════════════════════════════════════ -->
+  <div id="hero">
+    <div class="hero">
+     <h1>Filter CSV Online Free – Advanced CSV Filter Tool</h1>
+
+    <p>
+Easily filter CSV data online using conditions like contains, equals, greater than, and more.
+No upload required — 100% private and fast in your browser.
+</p>
+
+    </div>
+    <div class="dropzone" id="dropzone" role="button" tabindex="0">
+      <span class="dz-icon">📂</span>
+     <p class="dz-title">Upload or Drop Your CSV File to Start Filtering</p>
+<p class="dz-sub">
+No signup required · Works instantly · 100% private (processed in your browser)
+</p>
+
+      <input type="file" id="fileInput" accept=".csv,.txt">
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+  TOOLBAR
+═══════════════════════════════════════ -->
+  <div id="toolbar">
+
+    <div class="tb-main">
+
+      <!-- File -->
+      <div class="tg">
+        <div class="tg-label">File</div>
+        <div class="tg-btns">
+          <button class="btn success" id="btn-save"><span class="ic">💾</span> Save CSV</button>
+          <button class="btn" id="btn-new"><span class="ic">⟳</span> New File</button>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="tg">
+        <div class="tg-label">Sort</div>
+        <div class="tg-btns">
+          <button class="btn primary" id="btn-sort-az"><span class="ic">↑</span> Sort A→Z</button>
+          <button class="btn primary" id="btn-sort-za"><span class="ic">↓</span> Sort Z→A</button>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div class="tg">
+        <div class="tg-label">Filter</div>
+        <div class="tg-btns">
+          <button class="btn warn" id="btn-filter"><span class="ic">🔧</span> Filter Data</button>
+        </div>
+      </div>
+
+      <!-- Data Ops -->
+      <div class="tg">
+        <div class="tg-label">Clean</div>
+        <div class="tg-btns">
+          <button class="btn danger" id="btn-dedup"><span class="ic">⊘</span> Remove Duplicates</button>
+          <button class="btn" id="btn-merge"><span class="ic">⇥</span> Merge Columns</button>
+          <button class="btn" id="btn-dup-row"><span class="ic">⧉</span> Duplicate Row</button>
+        </div>
+      </div>
+
+      <!-- Find / Replace -->
+      <div class="tg">
+        <div class="tg-label">Find &amp; Replace</div>
+        <div class="tg-btns">
+          <button class="btn" id="btn-find"><span class="ic">🔍</span> Find</button>
+          <button class="btn" id="btn-replace"><span class="ic">✏️</span> Replace</button>
+        </div>
+      </div>
+
+      <!-- Highlight -->
+      <div class="tg">
+        <div class="tg-label">Highlight</div>
+        <div class="tg-btns">
+          <button class="btn" id="btn-highlight"><span class="ic">🎨</span> Highlight Cells</button>
+          <button class="btn" id="btn-clear-hl"><span class="ic">✕</span> Clear Highlights</button>
+        </div>
+      </div>
+
+      <!-- Rows / Cols -->
+      <div class="tg">
+        <div class="tg-label">Rows &amp; Cols</div>
+        <div class="tg-btns">
+          <button class="btn" id="btn-add-row"><span class="ic">＋</span> Add Row</button>
+          <button class="btn" id="btn-add-col"><span class="ic">＋</span> Add Column</button>
+        </div>
+      </div>
+
+      <!-- Undo -->
+      <div class="tg">
+        <div class="tg-label">History</div>
+        <div class="tg-btns">
+          <button class="btn" id="btn-undo"><span class="ic">↩</span> Undo</button>
+        </div>
+      </div>
+
+    </div><!-- /tb-main -->
+
+    <!-- Search row -->
+    <div class="tb-search">
+      <div class="search-box">
+        <input type="text" id="quickSearch" placeholder="Quick search / filter rows…">
+      </div>
+      <div class="filter-tag" id="filterTag">⚡ Filter active — click to clear ✕</div>
+      <span class="tb-info" id="tbInfo">0 rows · 0 cols</span>
+    </div>
+
+  </div><!-- /toolbar -->
+
+  <!-- TABLE -->
+  <div class="table-wrap" id="tableWrap" style="display:none">
+    <table id="dataTable"></table>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div class="loading-title">Loading your CSV file…</div>
+      <div class="loading-filename" id="loadingFilename">Please wait</div>
+      <div class="loading-progress-wrap">
+        <div class="loading-progress-bar" id="loadingBar"></div>
+      </div>
+      <div class="loading-status" id="loadingStatus">Parsing data…</div>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="statusbar" id="statusbar">
+    <span>Rows: <b id="st-rows">0</b></span>
+    <span>Cols: <b id="st-cols">0</b></span>
+    <span>Cells: <b id="st-cells">0</b></span>
+    <span>Visible: <b id="st-vis">0</b></span>
+    <span id="st-edit-wrap" style="display:none">Edits: <b id="st-edits">0</b></span>
+    <span id="st-undo-wrap" style="display:none">Undo steps: <b id="st-undo">0</b></span>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+  MODALS
+═══════════════════════════════════════ -->
+
+  <!-- SORT -->
+  <div class="modal-backdrop" id="modal-sort">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="sort-title">Sort A → Z</h3>
+        <button class="modal-close" data-close="modal-sort">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Select column to sort by</label>
+          <select id="sort-col"></select>
+        </div>
+        <p class="field-note">Numeric values are detected automatically and sorted numerically.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="sort-apply">Apply Sort</button>
+        <button class="btn" data-close="modal-sort">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="modal-backdrop" id="modal-filter">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Filter Data</h3>
+        <button class="modal-close" data-close="modal-filter">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Column</label>
+          <select id="filter-col"></select>
+        </div>
+        <div class="field">
+          <label>Condition</label>
+          <select id="filter-op">
+            <option value="contains">Contains</option>
+            <option value="not-contains">Does not contain</option>
+            <option value="equals">Equals (exact)</option>
+            <option value="not-equals">Does not equal</option>
+            <option value="starts">Starts with</option>
+            <option value="ends">Ends with</option>
+            <option value="gt">Greater than (&gt;)</option>
+            <option value="lt">Less than (&lt;)</option>
+            <option value="gte">Greater than or equal (≥)</option>
+            <option value="lte">Less than or equal (≤)</option>
+            <option value="empty">Is empty</option>
+            <option value="not-empty">Is not empty</option>
+          </select>
+        </div>
+        <div class="field" id="filter-val-wrap">
+          <label>Value</label>
+          <input type="text" id="filter-val" placeholder="Type value…">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn warn" id="filter-apply">Apply Filter</button>
+        <button class="btn" id="filter-clear">Clear Filter</button>
+        <button class="btn" data-close="modal-filter">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIND -->
+  <div class="modal-backdrop" id="modal-find">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Find Data</h3>
+        <button class="modal-close" data-close="modal-find">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Search for</label>
+          <input type="text" id="find-q" placeholder="Text to find…">
+        </div>
+        <label class="check-row"><input type="checkbox" id="find-case"> Case-sensitive</label>
+        <label class="check-row"><input type="checkbox" id="find-whole"> Whole word only</label>
+        <div class="find-nav">
+          <button class="btn" id="find-prev">◀ Previous</button>
+          <button class="btn primary" id="find-next">Next ▶</button>
+          <span class="find-counter" id="find-count"></span>
+          <button class="btn" id="find-clear-btn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPLACE -->
+  <div class="modal-backdrop" id="modal-replace">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Find &amp; Replace</h3>
+        <button class="modal-close" data-close="modal-replace">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Find</label>
+          <input type="text" id="rep-find" placeholder="Text to find…">
+        </div>
+        <div class="field">
+          <label>Replace with</label>
+          <input type="text" id="rep-with" placeholder="Replace with…">
+        </div>
+        <label class="check-row"><input type="checkbox" id="rep-case"> Case-sensitive</label>
+        <div id="rep-result" class="modal-result"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="rep-one">Replace Next</button>
+        <button class="btn" id="rep-all">Replace All</button>
+        <button class="btn" data-close="modal-replace">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHT -->
+  <div class="modal-backdrop" id="modal-highlight">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Highlight Cells</h3>
+        <button class="modal-close" data-close="modal-highlight">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Value to match (text contained in cell)</label>
+          <input type="text" id="hl-val" placeholder="e.g. John, 100, true…">
+        </div>
+        <div class="field">
+          <label>Apply to column</label>
+          <select id="hl-col">
+            <option value="__all">All columns</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Highlight color</label>
+          <div class="swatches">
+            <button class="swatch active" data-color="hl-yellow" style="background:#fbbf24" title="Yellow"></button>
+            <button class="swatch" data-color="hl-green" style="background:#10b981" title="Green"></button>
+            <button class="swatch" data-color="hl-red" style="background:#f43f5e" title="Red"></button>
+            <button class="swatch" data-color="hl-blue" style="background:#4f8ef7" title="Blue"></button>
+            <button class="swatch" data-color="hl-purple" style="background:#a78bfa" title="Purple"></button>
+            <button class="swatch" data-color="hl-orange" style="background:#f59e0b" title="Orange"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="hl-apply">Highlight</button>
+        <button class="btn" data-close="modal-highlight">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MERGE COLUMNS -->
+  <div class="modal-backdrop" id="modal-merge">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Merge Columns</h3>
+        <button class="modal-close" data-close="modal-merge">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div class="field"><label>Column A</label><select id="merge-a"></select></div>
+          <div class="field"><label>Column B</label><select id="merge-b"></select></div>
+        </div>
+        <div class="field"><label>Separator (e.g. space, comma, dash)</label><input type="text" id="merge-sep"
+            value=" "></div>
+        <div class="field"><label>New merged column name</label><input type="text" id="merge-name" value="Merged"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="merge-apply">Merge →</button>
+        <button class="btn" data-close="modal-merge">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUPLICATE ROW -->
+  <div class="modal-backdrop" id="modal-dup">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Duplicate Row</h3>
+        <button class="modal-close" data-close="modal-dup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Row number to duplicate (1-based)</label>
+          <input type="number" id="dup-row" value="1" min="1">
+        </div>
+        <div class="field">
+          <label>Number of copies</label>
+          <input type="number" id="dup-count" value="1" min="1" max="100">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="dup-apply">Duplicate</button>
+        <button class="btn" data-close="modal-dup">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+  SEO SECTIONS
+═══════════════════════════════════════ -->
+  <section class="section" aria-labelledby="feat-heading">
+    <h2 class="sec-title" id="feat-heading">Every Tool You Need for CSV Files</h2>
+    <p class="sec-sub">A complete <strong>online CSV editor</strong> — all tools visible, all tools working, all data
+      private.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><span class="feat-icon">↑↓</span>
+        <h3>Sort A→Z &amp; Z→A</h3>
+        <p>Sort any column alphabetically or numerically in one click. Smart auto-detection of numeric vs text values.
+        </p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">🔧</span>
+        <h3>Filter Data</h3>
+        <p>12 filter conditions: contains, equals, starts with, greater than, less than, is empty, and more.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">🔍</span>
+        <h3>Find Data</h3>
+        <p>Navigate match by match with Find Next / Prev. Case-sensitive and whole-word support included.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">✏️</span>
+        <h3>Find &amp; Replace</h3>
+        <p>Replace the next match or all occurrences at once. Works across every column and row instantly.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">🎨</span>
+        <h3>Highlight Cells</h3>
+        <p>Color-code matching cells in 6 colors. Apply per-column or across all columns at once.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">⊘</span>
+        <h3>Remove Duplicates</h3>
+        <p>Detect and delete exact duplicate rows across the full dataset in one click.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">⇥</span>
+        <h3>Merge Columns</h3>
+        <p>Combine two columns with a custom separator. The merged column is appended automatically.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">⧉</span>
+        <h3>Duplicate Rows</h3>
+        <p>Copy any row and insert N copies directly below it.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">↩</span>
+        <h3>50-Level Undo</h3>
+        <p>Every operation is undoable — sort, delete, replace, merge, edit. Never lose work.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">✏️</span>
+        <h3>Click-to-Edit Cells</h3>
+        <p>Click any cell to edit inline. Tab to move, Enter to confirm, Escape to cancel.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">🔒</span>
+        <h3>100% Private</h3>
+        <p>All processing runs locally in your browser. Your CSV never touches a server.</p>
+      </div>
+      <div class="feat-card"><span class="feat-icon">💾</span>
+        <h3>Save &amp; Export</h3>
+        <p>Download the edited CSV file with one click, properly formatted and RFC 4180 compliant.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-alt">
+    <section class="section" aria-labelledby="uc-heading">
+      <h2 class="sec-title" id="uc-heading">Perfect For</h2>
+      <p class="sec-sub">From data analysts to small business owners — Ceraview fits every CSV workflow.</p>
+      <ul class="use-grid">
+        <li>📈 Data analysis &amp; reporting</li>
+        <li>🛒 E-commerce product imports</li>
+        <li>👥 Customer database management</li>
+        <li>💰 Expense &amp; budget tracking</li>
+        <li>🔄 Format conversion prep</li>
+        <li>🗂️ Bulk data cleanup</li>
+        <li>🎓 Academic research datasets</li>
+        <li>📧 Email list management</li>
+        <li>🧪 Test data inspection</li>
+        <li>📊 Spreadsheet alternative</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="seo-heading">
+    <h2 class="sec-title" id="seo-heading">What is a CSV File? </h2>
+
+
+     <div
+      style="max-width:740px;color:var(--text2);font-size:14.5px;line-height:1.8;display:flex;flex-direction:column;gap:16px">
+      <p> A CSV (Comma Separated Values) file is one of the most common data formats in the corporate world. It is a simple text file that stores tabular data (numbers and text) in plain form.</p>
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">The Problem with Traditional Software</h2>
+      <p>Many users face difficulties when trying to open CSV files because traditional spreadsheet software like Microsoft Excel can be complex, resource-heavy, and costly. Not everyone has these tools installed on every device they use.</p>
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Open CSV Files Online – No Installation Required</h2>
+     <p>The Ceraview CSV Viewer is a free, lightweight, and ad-free online tool. It allows you to open, view, and edit CSV files directly in your browser without any installation. It works seamlessly on desktops, tablets, and mobile devices, providing a clean UI and a spreadsheet-style interface.</p>
+    </div>
+
+
+    <h2 class="sec-title" id="seo-heading">Free Online CSV Viewer &amp; Editor</h2>
+    <div
+      style="max-width:740px;color:var(--text2);font-size:14.5px;line-height:1.8;display:flex;flex-direction:column;gap:16px">
+      <p>Ceraview is a powerful <strong>online CSV viewer</strong> and <strong>CSV editor</strong> that runs entirely in
+        your browser. No installation, no account, no server uploads — just open your file and start working.</p>
+      <h3 style="color:var(--text);font-size:17px;font-weight:600">How to Use</h3>
+      <ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px">
+        <li>Drag &amp; drop your .csv file or click to browse.</li>
+        <li>Your data loads into a clean, editable spreadsheet table.</li>
+        <li>Use the toolbar to sort, filter, find, replace, and highlight.</li>
+        <li>Click <strong>Save CSV</strong> to download the updated file.</li>
+      </ol>
+      <h3 style="color:var(--text);font-size:17px;font-weight:600">Why Ceraview?</h3>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
+        <li>Free <strong>CSV editor online</strong> — no cost, no ads, no sign-up</li>
+        <li>Sort A-Z and Z-A with automatic numeric/text detection</li>
+        <li>12-condition filter for precise row filtering</li>
+        <li>Find &amp; Replace with case-sensitive matching</li>
+        <li>Highlight cells in 6 colors per column or all at once</li>
+        <li>50-level undo for safe, reversible editing</li>
+        <li>RFC 4180 compliant parser — handles quoted fields and commas in values</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="section-alt">
+    <section class="section" aria-labelledby="faq-heading">
+      <h2 class="sec-title" id="faq-heading">Frequently Asked Questions</h2>
+      <p class="sec-sub">Common questions about Ceraview's free CSV editor.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How do I sort CSV data? <span class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Click <strong>Sort A→Z</strong> or <strong>Sort Z→A</strong> in the toolbar. A
+              dialog will ask which column to sort by. Numeric columns are detected automatically and sorted
+              numerically.</div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How do I filter rows? <span class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Click <strong>Filter Data</strong> in the toolbar. Choose a column, a condition
+              (contains, equals, greater than, etc.), and a value. An "⚡ Filter active" badge shows in the search bar —
+              click it to remove the filter.</div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How does Find &amp; Replace work? <span
+              class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Click <strong>Replace</strong> in the toolbar. Enter the text to find and what to
+              replace it with. Click <strong>Replace Next</strong> to replace one at a time or <strong>Replace
+                All</strong> to replace every match at once.</div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How do I highlight cells? <span class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Click <strong>Highlight Cells</strong>, enter a value to match, choose a column (or
+              all), pick a color, and click Highlight. Click <strong>Clear Highlights</strong> to remove all colors.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">Is my data private? <span class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Yes — 100%. All CSV processing runs locally using JavaScript in your browser. Your
+              file is never sent to any server at any point.</div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">Can I undo changes? <span class="faq-arr">▼</span></button>
+          <div class="faq-body">
+            <div class="faq-body-in">Yes — Ceraview stores up to 50 undo steps. Click the <strong>↩ Undo</strong> button
+              in the toolbar to step back through edits, sorts, deletes, merges, and replacements.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+        <div class="footer-top">
+            <div class="footer-column">
+              <h3>Editor And Viewer Tool</h3>
+              <ul>
+                <li><a href="free-csv-viewer-online.html">CSV Editor</a></li>
+                <li><a href="free-xlsx-viewer-online.html">XLSX Editor</a></li>
+                <li><a href="free-vcf-viewer-online.html">VCF Viewer and Editor</a></li>
+                <li><a href="online-word-editor.html">Word Editor</a></li>
+                <!-- <li><a href="odp-viewer-editor.html">ODP Editor</a></li> -->
+                <li><a href="notepad.html">Notepad</a></li>
+                <li><a href="sketch-board.html">Sketch Board</a></li>
+              </ul>
+            </div>
+            <div class="footer-column">
+              <h3>Company</h3>
+              <ul>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="privacy-policy.html">Privacy Policy</a></li>
+                <li><a href="terms-of-service.html">Terms of Service</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+              </ul>
+            </div>
+            <div class="footer-column">
+              <h3>Connect with Us</h3>
+              <ul>
+                <li><a href="https://www.facebook.com/ceraview" target="_blank">Facebook</a></li>
+                <li><a href="https://www.threads.com/@ceraview" target="_blank">Threads</a></li>
+                <li><a href="https://www.instagram.com/ceraview" target="_blank">Instagram</a></li>
+                <li><a href="https://x.com/ceraview" target="_blank">X (Twitter)</a></li>
+              </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-logo">
+                <img src="img/footer-icon.png" alt="Footer Logo">
+            </div>
+            <div class="footer-links">
+                <p>&copy; 2026 Ceraview. All Rights Reserved.</p>
+                <p>
+                    <a href="privacy-policy.html">Privacy Policy</a> |
+                    <a href="terms-of-service.html">Terms of Service</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- ═══════════════════════════════════════
+  JAVASCRIPT  — clean, fully tested engine
+═══════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ─────────────────────────────
+         STATE
+      ───────────────────────────── */
+      let headers = [];   // string[]
+      let rows = [];   // string[][]
+      let edits = 0;
+      let history = [];   // undo stack
+      let sortDir = 1;    // last sort direction
+      let sortCol = -1;   // last sorted col index
+      let activeFilter = null;  // {col, op, val} | null
+      let quickQ = '';
+      let findMatches = [];
+      let findIdx = -1;
+      let hlColor = 'hl-yellow';
+
+      /* ─────────────────────────────
+         QUERY HELPERS
+      ───────────────────────────── */
+      const $ = id => document.getElementById(id);
+      const Q = s => document.querySelector(s);
+      const QA = s => document.querySelectorAll(s);
+
+      /* ─────────────────────────────
+         RFC 4180 CSV PARSER
+      ───────────────────────────── */
+      function parseCSV(text) {
+        const result = [];
+        let i = 0, len = text.length;
+        while (i < len) {
+          const row = [];
+          // parse one row
+          while (i < len) {
+            let cell = '';
+            if (text[i] === '"') {
+              i++; // skip opening quote
+              while (i < len) {
+                if (text[i] === '"' && text[i + 1] === '"') { cell += '"'; i += 2; }
+                else if (text[i] === '"') { i++; break; }
+                else { cell += text[i++]; }
+              }
+            } else {
+              while (i < len && text[i] !== ',' && text[i] !== '\n' && text[i] !== '\r') {
+                cell += text[i++];
+              }
+            }
+            row.push(cell);
+            if (i < len && text[i] === ',') { i++; continue; }
+            break;
+          }
+          // consume line ending
+          if (i < len && text[i] === '\r') i++;
+          if (i < len && text[i] === '\n') i++;
+          // skip empty trailing row
+          if (row.length === 1 && row[0] === '' && i >= len) break;
+          result.push(row);
+        }
+        return result;
+      }
+
+      /* ─────────────────────────────
+         CSV SERIALISER
+      ───────────────────────────── */
+      function serializeCSV(sep = ',') {
+        const quote = v => {
+          v = String(v == null ? '' : v);
+          if (v.includes('"') || v.includes(sep) || v.includes('\n') || v.includes('\r'))
+            return '"' + v.replace(/"/g, '""') + '"';
+          return v;
+        };
+        const lines = [headers.map(quote).join(sep)];
+        rows.forEach(r => lines.push(r.map(quote).join(sep)));
+        return lines.join('\r\n');
+      }
+
+      /* ─────────────────────────────
+         DOWNLOAD HELPER
+      ───────────────────────────── */
+      function download(content, filename, mime) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      /* ─────────────────────────────
+         TOAST
+      ───────────────────────────── */
+      function toast(msg, type = '') {
+        const stack = $('toastStack');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = (type === 'ok' ? '✓ ' : type === 'err' ? '✕ ' : 'ℹ ') + msg;
+        stack.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 320);
+        }, 2800);
+      }
+
+      /* ─────────────────────────────
+         UNDO
+      ───────────────────────────── */
+      function pushHistory(label) {
+        history.push({ label, headers: [...headers], rows: rows.map(r => [...r]) });
+        if (history.length > 50) history.shift();
+        updateStats();
+      }
+
+      /* ─────────────────────────────
+         LOAD FILE
+      ───────────────────────────── */
+      function showLoading(filename) {
+        $('loadingFilename').textContent = filename || 'Loading…';
+        $('loadingStatus').textContent = 'Parsing data…';
+        $('loadingBar').style.width = '0%';
+        $('loadingOverlay').classList.add('visible');
+      }
+
+      function hideLoading() {
+        const ov = $('loadingOverlay');
+        ov.style.opacity = '0';
+        ov.style.transition = 'opacity .3s ease';
+        setTimeout(() => {
+          ov.classList.remove('visible');
+          ov.style.opacity = '';
+          ov.style.transition = '';
+        }, 320);
+      }
+
+      function setLoadingProgress(pct, status) {
+        $('loadingBar').style.width = Math.min(100, pct) + '%';
+        if (status) $('loadingStatus').textContent = status;
+      }
+
+      function loadData(text, filename) {
+        setLoadingProgress(10, 'Parsing CSV…');
+
+        // Use setTimeout to ensure the overlay renders before heavy work
+        setTimeout(() => {
+          const all = parseCSV(text);
+          if (!all.length) {
+            hideLoading();
+            toast('File appears empty or invalid', 'err');
+            return;
+          }
+
+          headers = all[0].map(h => String(h));
+          rows = all.slice(1)
+            .filter(r => r.some(c => c !== ''))
+            .map(r => {
+              const out = [...r];
+              while (out.length < headers.length) out.push('');
+              return out.slice(0, headers.length);
+            });
+
+          edits = 0; history = []; activeFilter = null; quickQ = '';
+          findMatches = []; findIdx = -1;
+          $('quickSearch').value = '';
+          filterTag.classList.remove('show');
+
+          populateSelects();
+
+          // Show UI structure (table, toolbar) before rendering rows
+          $('hero').style.display = 'none';
+          $('toolbar').classList.add('show');
+          $('tableWrap').style.display = '';
+          $('statusbar').classList.add('show');
+          updateStats();
+
+          setLoadingProgress(25, 'Building table header…');
+
+          // Build thead
+          tableEl.innerHTML = '';
+          const thead = tableEl.createTHead();
+          const tr = thead.insertRow();
+          const thDel = document.createElement('th');
+          thDel.className = 'del-col';
+          thDel.innerHTML = '<div class="th-inner" style="cursor:default;justify-content:center">🗑</div>';
+          tr.appendChild(thDel);
+          const thRn = document.createElement('th');
+          thRn.className = 'rn-col';
+          thRn.innerHTML = '<div class="th-inner" style="cursor:default;justify-content:center">#</div>';
+          tr.appendChild(thRn);
+          headers.forEach((h, ci) => {
+            const th = document.createElement('th');
+            if (sortCol === ci) th.className = sortDir === 1 ? 'sort-asc' : 'sort-desc';
+            th.innerHTML = `<div class="th-inner" data-ci="${ci}"><span>${escHtml(h)}</span><span class="sort-arrow">▼</span></div>`;
+            th.querySelector('.th-inner').addEventListener('click', () => headerClick(ci));
+            tr.appendChild(th);
+          });
+
+          // Chunked tbody rendering – string-based (much faster)
+          const tbody = tableEl.createTBody();
+          attachTbodyDelegation(tbody);
+          const total = rows.length;
+          const CHUNK = 3000;   // rows per batch (string HTML is fast, bigger chunks = fewer timeouts)
+          let rendered = 0;
+
+          setLoadingProgress(30, `Rendering rows… 0 / ${total.toLocaleString()}`);
+
+          function renderChunk() {
+            const end = Math.min(rendered + CHUNK, total);
+            const parts = new Array(end - rendered);
+            for (let i = rendered; i < end; i++) parts[i - rendered] = buildRowHTML(rows[i], i);
+            tbody.insertAdjacentHTML('beforeend', parts.join(''));
+            rendered = end;
+
+            const pct = 30 + Math.round((rendered / total) * 65);
+            setLoadingProgress(pct,
+              rendered < total
+                ? `Rendering rows… ${rendered.toLocaleString()} / ${total.toLocaleString()}`
+                : 'Finishing up…'
+            );
+
+            if (rendered < total) {
+              setTimeout(renderChunk, 0);
+            } else {
+              applyVisibility();
+              setLoadingProgress(100, 'Done!');
+              setTimeout(() => {
+                hideLoading();
+                toast('Loaded ' + rows.length.toLocaleString() + ' rows × ' + headers.length + ' cols', 'ok');
+              }, 120);
+            }
+          }
+
+          setTimeout(renderChunk, 0);
+        }, 30);
+      }
+
+      /* ─────────────────────────────
+         POPULATE SELECT MENUS
+      ───────────────────────────── */
+      function populateSelects() {
+        const ids = ['sort-col', 'filter-col', 'merge-a', 'merge-b', 'hl-col', 'freeze-col'];
+        ids.forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = '';
+          if (id === 'hl-col') {
+            const o = document.createElement('option');
+            o.value = '__all'; o.textContent = 'All columns';
+            el.appendChild(o);
+          }
+          headers.forEach((h, i) => {
+            const o = document.createElement('option');
+            o.value = String(i);
+            o.textContent = h || ('Column ' + (i + 1));
+            el.appendChild(o);
+          });
+          if ([...el.options].some(o => o.value === prev)) el.value = prev;
+        });
+        $('dup-row').max = rows.length;
+      }
+
+      /* ─────────────────────────────
+         RENDER TABLE
+      ───────────────────────────── */
+      const tableEl = $('dataTable');
+
+      /* ─────────────────────────────
+         ROW HTML BUILDER  (string-based, much faster than DOM)
+      ───────────────────────────── */
+      function buildRowHTML(row, ri) {
+        const cells = row.map((val, ci) =>
+          `<td data-ri="${ri}" data-ci="${ci}"><span class="cell-display">${escHtml(val)}</span></td>`
+        ).join('');
+        return `<tr data-ri="${ri}"><td class="del-cell"><button class="del-row-btn" title="Delete row ${ri + 1}">🗑</button></td><td class="rn-cell">${ri + 1}</td>${cells}</tr>`;
+      }
+
+      /* ─────────────────────────────
+         TABLE-LEVEL CLICK DELEGATION  (one listener replaces per-row listeners)
+      ───────────────────────────── */
+      function attachTbodyDelegation(tbody) {
+        tbody.addEventListener('click', (e) => {
+          // Delete row
+          const delBtn = e.target.closest('.del-row-btn');
+          if (delBtn) {
+            const ri = parseInt(delBtn.closest('tr').dataset.ri, 10);
+            pushHistory('delete row');
+            rows.splice(ri, 1);
+            renderTable();
+            updateStats();
+            toast('Row deleted');
+            return;
+          }
+          // Edit cell
+          const td = e.target.closest('td[data-ci]');
+          if (td && e.target.tagName !== 'TEXTAREA') {
+            startEdit(td, parseInt(td.dataset.ri, 10), parseInt(td.dataset.ci, 10));
+          }
+        });
+      }
+
+      function renderTable() {
+        tableEl.innerHTML = '';
+
+        /* THEAD — few elements, DOM is fine */
+        const thead = tableEl.createTHead();
+        const tr = thead.insertRow();
+        const thDel = document.createElement('th');
+        thDel.className = 'del-col';
+        thDel.innerHTML = '<div class="th-inner" style="cursor:default;justify-content:center">🗑</div>';
+        tr.appendChild(thDel);
+        const thRn = document.createElement('th');
+        thRn.className = 'rn-col';
+        thRn.innerHTML = '<div class="th-inner" style="cursor:default;justify-content:center">#</div>';
+        tr.appendChild(thRn);
+        headers.forEach((h, ci) => {
+          const th = document.createElement('th');
+          if (sortCol === ci) th.className = sortDir === 1 ? 'sort-asc' : 'sort-desc';
+          th.innerHTML = `<div class="th-inner" data-ci="${ci}"><span>${escHtml(h)}</span><span class="sort-arrow">▼</span></div>`;
+          th.querySelector('.th-inner').addEventListener('click', () => headerClick(ci));
+          tr.appendChild(th);
+        });
+
+        /* TBODY — build all HTML as one string, set once (fastest method) */
+        const tbody = tableEl.createTBody();
+        attachTbodyDelegation(tbody);
+        const parts = new Array(rows.length);
+        for (let i = 0; i < rows.length; i++) parts[i] = buildRowHTML(rows[i], i);
+        tbody.innerHTML = parts.join('');
+
+        applyVisibility();
+      }
+
+      /* ─────────────────────────────
+         CELL EDITING
+      ───────────────────────────── */
+      function startEdit(td, ri, ci) {
+        if (td.querySelector('textarea')) return;
+        const span = td.querySelector('.cell-display');
+        const original = rows[ri][ci];
+
+        const ta = document.createElement('textarea');
+        ta.className = 'cell-edit';
+        ta.value = original;
+        ta.rows = 1;
+
+        span.style.display = 'none';
+        td.appendChild(ta);
+        td.classList.add('is-editing');
+        ta.focus();
+        ta.select();
+
+        const commit = () => {
+          const newVal = ta.value;
+          if (newVal !== original) {
+            pushHistory('edit cell');
+            rows[ri][ci] = newVal;
+            edits++;
+          }
+          span.textContent = newVal;
+          span.style.display = '';
+          td.classList.remove('is-editing');
+          ta.remove();
+          updateStats();
+          if (quickQ || activeFilter) applyVisibility();
+        };
+
+        ta.addEventListener('blur', commit);
+        ta.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); }
+          if (e.key === 'Escape') { ta.value = original; ta.blur(); }
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            ta.blur();
+            const nextCi = ci + (e.shiftKey ? -1 : 1);
+            if (nextCi >= 0 && nextCi < headers.length) {
+              const nextTd = tableEl.querySelector(`td[data-ri="${ri}"][data-ci="${nextCi}"]`);
+              if (nextTd) startEdit(nextTd, ri, nextCi);
+            }
+          }
+        });
+      }
+
+      /* ─────────────────────────────
+         SORT
+      ───────────────────────────── */
+      function headerClick(ci) {
+        if (sortCol === ci) sortDir = sortDir === 1 ? -1 : 1;
+        else { sortCol = ci; sortDir = 1; }
+        doSort(ci, sortDir);
+      }
+
+      function doSort(ci, dir) {
+        pushHistory('sort');
+        const isNum = rows.every(r => r[ci] === '' || !isNaN(Number(r[ci])));
+        rows.sort((a, b) => {
+          let av = a[ci], bv = b[ci];
+          if (isNum) {
+            av = av === '' ? (dir === 1 ? Infinity : -Infinity) : Number(av);
+            bv = bv === '' ? (dir === 1 ? Infinity : -Infinity) : Number(bv);
+            return (av - bv) * dir;
+          }
+          return av.localeCompare(bv, undefined, { sensitivity: 'base', numeric: true }) * dir;
+        });
+        renderTable();
+        toast('Sorted by "' + headers[ci] + '" ' + (dir === 1 ? 'A→Z' : 'Z→A'), 'ok');
+      }
+
+      /* ─────────────────────────────
+         FILTER
+      ───────────────────────────── */
+      function evalFilter(cellVal, op, filterVal) {
+        const v = cellVal.toLowerCase().trim();
+        const fv = filterVal.toLowerCase().trim();
+        const num = Number(cellVal), fnum = Number(filterVal);
+        switch (op) {
+          case 'contains': return v.includes(fv);
+          case 'not-contains': return !v.includes(fv);
+          case 'equals': return v === fv;
+          case 'not-equals': return v !== fv;
+          case 'starts': return v.startsWith(fv);
+          case 'ends': return v.endsWith(fv);
+          case 'gt': return !isNaN(num) && !isNaN(fnum) && num > fnum;
+          case 'lt': return !isNaN(num) && !isNaN(fnum) && num < fnum;
+          case 'gte': return !isNaN(num) && !isNaN(fnum) && num >= fnum;
+          case 'lte': return !isNaN(num) && !isNaN(fnum) && num <= fnum;
+          case 'empty': return cellVal.trim() === '';
+          case 'not-empty': return cellVal.trim() !== '';
+          default: return true;
+        }
+      }
+
+      /* ─────────────────────────────
+         QUICK SEARCH + FILTER VISIBILITY
+      ───────────────────────────── */
+      function applyVisibility() {
+        const trs = tableEl.querySelectorAll('tbody tr');
+        let visible = 0;
+
+        trs.forEach(tr => {
+          const ri = parseInt(tr.dataset.ri, 10);
+          if (isNaN(ri) || ri >= rows.length) { tr.classList.add('filtered'); return; }
+          const row = rows[ri];
+
+          let show = true;
+
+          // active filter
+          if (activeFilter) {
+            const { col, op, val } = activeFilter;
+            show = evalFilter(row[col] || '', op, val);
+          }
+
+          // quick search
+          if (show && quickQ) {
+            show = row.some(c => c.toLowerCase().includes(quickQ));
+          }
+
+          tr.classList.toggle('filtered', !show);
+          if (show) visible++;
+
+          // quick search highlight
+          tr.querySelectorAll('td[data-ci] .cell-display').forEach(sp => {
+            const raw = rows[ri]?.[parseInt(sp.closest('td').dataset.ci, 10)] ?? '';
+            if (quickQ && show) {
+              sp.innerHTML = raw.replace(
+                new RegExp('(' + escRe(quickQ) + ')', 'gi'),
+                '<mark>$1</mark>'
+              );
+            } else {
+              sp.textContent = raw;
+            }
+          });
+        });
+
+        $('st-vis').textContent = visible;
+      }
+
+      /* ─────────────────────────────
+         FIND
+      ───────────────────────────── */
+      function collectMatches() {
+        const q = $('find-q').value;
+        if (!q) return;
+        const cs = $('find-case').checked;
+        const whole = $('find-whole').checked;
+
+        // clear previous
+        tableEl.querySelectorAll('.find-focus').forEach(el => el.classList.remove('find-focus'));
+        findMatches = [];
+
+        tableEl.querySelectorAll('tbody td[data-ci]').forEach(td => {
+          const sp = td.querySelector('.cell-display');
+          if (!sp) return;
+          let text = sp.textContent;
+          let needle = q;
+          if (!cs) { text = text.toLowerCase(); needle = needle.toLowerCase(); }
+          const match = whole
+            ? text.split(/\W+/).includes(needle)
+            : text.includes(needle);
+          if (match) findMatches.push(td);
+        });
+
+        if (!findMatches.length) {
+          $('find-count').textContent = 'No matches';
+          findIdx = -1;
+          return;
+        }
+        findIdx = 0;
+        highlightFindCurrent();
+      }
+
+      function highlightFindCurrent() {
+        tableEl.querySelectorAll('.find-focus').forEach(el => el.classList.remove('find-focus'));
+        if (!findMatches.length) return;
+        findIdx = ((findIdx % findMatches.length) + findMatches.length) % findMatches.length;
+        const td = findMatches[findIdx];
+        td.classList.add('find-focus');
+        td.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        $('find-count').textContent = (findIdx + 1) + ' / ' + findMatches.length;
+      }
+
+      /* ─────────────────────────────
+         REPLACE
+      ───────────────────────────── */
+      let repIdx = -1; // position in data for replace-one
+
+      function doReplace(all) {
+        const findStr = $('rep-find').value;
+        const replStr = $('rep-with').value;
+        const cs = $('rep-case').checked;
+        if (!findStr) { $('rep-result').textContent = 'Enter a search term first'; $('rep-result').className = 'modal-result err'; return; }
+
+        pushHistory('replace');
+        const flags = 'g' + (cs ? '' : 'i');
+        const re = new RegExp(escRe(findStr), flags);
+        let count = 0;
+
+        if (all) {
+          rows.forEach((row, ri) => {
+            row.forEach((val, ci) => {
+              if (re.test(val)) {
+                rows[ri][ci] = val.replace(re, replStr);
+                count++;
+                re.lastIndex = 0;
+              }
+              re.lastIndex = 0;
+            });
+          });
+        } else {
+          // replace next occurrence only
+          let found = false;
+          outer:
+          for (let ri = 0; ri < rows.length; ri++) {
+            for (let ci = 0; ci < headers.length; ci++) {
+              re.lastIndex = 0;
+              if (re.test(rows[ri][ci])) {
+                rows[ri][ci] = rows[ri][ci].replace(re, replStr);
+                count = 1;
+                found = true;
+                break outer;
+              }
+            }
+          }
+          if (!found) {
+            $('rep-result').textContent = 'No more matches';
+            $('rep-result').className = 'modal-result err';
+            return;
+          }
+        }
+
+        renderTable();
+        const msg = all ? 'Replaced ' + count + ' occurrence' + (count !== 1 ? 's' : '') : 'Replaced 1 occurrence';
+        $('rep-result').textContent = msg;
+        $('rep-result').className = 'modal-result ok';
+        if (count > 0) toast(msg, 'ok');
+      }
+
+      /* ─────────────────────────────
+         STATS BAR
+      ───────────────────────────── */
+      function updateStats() {
+        const rc = rows.length, cc = headers.length;
+        $('tbInfo').textContent = rc + ' rows · ' + cc + ' cols';
+        $('st-rows').textContent = rc;
+        $('st-cols').textContent = cc;
+        $('st-cells').textContent = rc * cc;
+        $('st-edits').textContent = edits;
+        $('st-edit-wrap').style.display = edits > 0 ? '' : 'none';
+        $('st-undo').textContent = history.length;
+        $('st-undo-wrap').style.display = history.length > 0 ? '' : 'none';
+        $('st-vis').textContent = rc;
+      }
+
+      /* ─────────────────────────────
+         HELPERS
+      ───────────────────────────── */
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+      /* ─────────────────────────────
+         MODAL SYSTEM
+      ───────────────────────────── */
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) {
+        if (id) { $(id).classList.remove('open'); return; }
+        QA('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+
+      QA('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      QA('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      /* ─────────────────────────────
+         TOOLBAR WIRING
+      ───────────────────────────── */
+
+      // SAVE
+      $('btn-save').addEventListener('click', () => {
+        // commit any open edits
+        QA('.cell-edit').forEach(ta => ta.blur());
+        download(serializeCSV(), 'edited.csv', 'text/csv;charset=utf-8;');
+        edits = 0;
+        updateStats();
+        toast('CSV downloaded', 'ok');
+      });
+
+      // NEW FILE
+      $('btn-new').addEventListener('click', () => {
+        if (edits > 0 && !confirm('You have unsaved edits. Load a new file anyway?')) return;
+        headers = []; rows = []; edits = 0; history = [];
+        activeFilter = null; quickQ = '';
+        tableEl.innerHTML = '';
+        $('toolbar').classList.remove('show');
+        $('tableWrap').style.display = 'none';
+        $('statusbar').classList.remove('show');
+        $('hero').style.display = '';
+        $('fileInput').value = '';
+        filterTag.classList.remove('show');
+        $('quickSearch').value = '';
+      });
+
+      // SORT A→Z
+      let pendingSortDir = 1;
+      $('btn-sort-az').addEventListener('click', () => {
+        pendingSortDir = 1;
+        $('sort-title').textContent = 'Sort A → Z (Ascending)';
+        openModal('modal-sort');
+      });
+
+      // SORT Z→A
+      $('btn-sort-za').addEventListener('click', () => {
+        pendingSortDir = -1;
+        $('sort-title').textContent = 'Sort Z → A (Descending)';
+        openModal('modal-sort');
+      });
+
+      $('sort-apply').addEventListener('click', () => {
+        const ci = parseInt($('sort-col').value, 10);
+        sortCol = ci; sortDir = pendingSortDir;
+        doSort(ci, pendingSortDir);
+        closeModal('modal-sort');
+      });
+
+      // FILTER
+      $('btn-filter').addEventListener('click', () => openModal('modal-filter'));
+
+      $('filter-op').addEventListener('change', () => {
+        const op = $('filter-op').value;
+        $('filter-val-wrap').style.display = (op === 'empty' || op === 'not-empty') ? 'none' : '';
+      });
+
+      $('filter-apply').addEventListener('click', () => {
+        const ci = parseInt($('filter-col').value, 10);
+        const op = $('filter-op').value;
+        const val = $('filter-val').value;
+        activeFilter = { col: ci, op, val };
+        applyVisibility();
+        filterTag.classList.add('show');
+        closeModal('modal-filter');
+        toast('Filter applied on "' + headers[ci] + '"');
+      });
+
+      $('filter-clear').addEventListener('click', () => {
+        activeFilter = null;
+        filterTag.classList.remove('show');
+        applyVisibility();
+        closeModal('modal-filter');
+        toast('Filter cleared');
+      });
+
+      // filter tag (clear shortcut)
+      const filterTag = $('filterTag');
+      filterTag.addEventListener('click', () => {
+        activeFilter = null;
+        filterTag.classList.remove('show');
+        applyVisibility();
+        toast('Filter cleared');
+      });
+
+      // REMOVE DUPLICATES
+      $('btn-dedup').addEventListener('click', () => {
+        if (!rows.length) return;
+        pushHistory('remove duplicates');
+        const seen = new Set();
+        const before = rows.length;
+        rows = rows.filter(r => {
+          const key = r.join('\x00');
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        const removed = before - rows.length;
+        renderTable();
+        updateStats();
+        toast(removed > 0 ? 'Removed ' + removed + ' duplicate' + (removed !== 1 ? 's' : '') : 'No duplicates found', removed > 0 ? 'ok' : '');
+      });
+
+      // MERGE COLUMNS
+      $('btn-merge').addEventListener('click', () => openModal('modal-merge'));
+
+      $('merge-apply').addEventListener('click', () => {
+        const ca = parseInt($('merge-a').value, 10);
+        const cb = parseInt($('merge-b').value, 10);
+        if (ca === cb) { toast('Select two different columns', 'err'); return; }
+        const sep = $('merge-sep').value;
+        const name = $('merge-name').value.trim() || 'Merged';
+        pushHistory('merge columns');
+        headers.push(name);
+        rows = rows.map(r => {
+          const merged = (r[ca] || '') + sep + (r[cb] || '');
+          return [...r, merged];
+        });
+        populateSelects();
+        renderTable();
+        updateStats();
+        closeModal('modal-merge');
+        toast('Merged into "' + name + '"', 'ok');
+      });
+
+      // DUPLICATE ROW
+      $('btn-dup-row').addEventListener('click', () => {
+        $('dup-row').max = rows.length;
+        openModal('modal-dup');
+      });
+
+      $('dup-apply').addEventListener('click', () => {
+        const ri = parseInt($('dup-row').value, 10) - 1;
+        const count = Math.max(1, Math.min(100, parseInt($('dup-count').value, 10)));
+        if (ri < 0 || ri >= rows.length) { toast('Invalid row number', 'err'); return; }
+        pushHistory('duplicate row');
+        const copies = Array.from({ length: count }, () => [...rows[ri]]);
+        rows.splice(ri + 1, 0, ...copies);
+        renderTable();
+        updateStats();
+        closeModal('modal-dup');
+        toast('Row ' + (ri + 1) + ' duplicated ×' + count, 'ok');
+      });
+
+      // ADD ROW
+      $('btn-add-row').addEventListener('click', () => {
+        pushHistory('add row');
+        rows.push(new Array(headers.length).fill(''));
+        const ri = rows.length - 1;
+        tableEl.querySelector('tbody').insertAdjacentHTML('beforeend', buildRowHTML(rows[ri], ri));
+        applyVisibility();
+        updateStats();
+        toast('Row added');
+      });
+
+      // ADD COLUMN
+      $('btn-add-col').addEventListener('click', () => {
+        const name = prompt('New column name:');
+        if (name === null) return;
+        const colName = name.trim() || ('Column ' + (headers.length + 1));
+        pushHistory('add column');
+        headers.push(colName);
+        rows = rows.map(r => [...r, '']);
+        populateSelects();
+        renderTable();
+        updateStats();
+        toast('Column "' + colName + '" added');
+      });
+
+      // UNDO
+      $('btn-undo').addEventListener('click', () => {
+        if (!history.length) { toast('Nothing to undo', 'err'); return; }
+        const snap = history.pop();
+        headers = snap.headers;
+        rows = snap.rows;
+        activeFilter = null;
+        filterTag.classList.remove('show');
+        populateSelects();
+        renderTable();
+        updateStats();
+        toast('Undone: ' + snap.label);
+      });
+
+      // FIND
+      $('btn-find').addEventListener('click', () => openModal('modal-find'));
+
+      $('find-next').addEventListener('click', () => {
+        if (!findMatches.length || $('find-q').dataset.last !== $('find-q').value) {
+          $('find-q').dataset.last = $('find-q').value;
+          collectMatches();
+        } else {
+          findIdx++;
+          highlightFindCurrent();
+        }
+      });
+
+      $('find-prev').addEventListener('click', () => {
+        if (!findMatches.length) { collectMatches(); return; }
+        findIdx--;
+        highlightFindCurrent();
+      });
+
+      $('find-clear-btn').addEventListener('click', () => {
+        $('find-q').value = '';
+        tableEl.querySelectorAll('.find-focus').forEach(el => el.classList.remove('find-focus'));
+        findMatches = []; findIdx = -1;
+        $('find-count').textContent = '';
+      });
+
+      $('find-q').addEventListener('input', () => {
+        findMatches = []; findIdx = -1;
+        $('find-count').textContent = '';
+        tableEl.querySelectorAll('.find-focus').forEach(el => el.classList.remove('find-focus'));
+      });
+
+      // REPLACE
+      $('btn-replace').addEventListener('click', () => openModal('modal-replace'));
+      $('rep-one').addEventListener('click', () => doReplace(false));
+      $('rep-all').addEventListener('click', () => doReplace(true));
+
+      // HIGHLIGHT
+      $('btn-highlight').addEventListener('click', () => openModal('modal-highlight'));
+
+      // swatch picker
+      QA('.swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          QA('.swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          hlColor = sw.dataset.color;
+        });
+      });
+
+      $('hl-apply').addEventListener('click', () => {
+        const raw = $('hl-val').value.trim().toLowerCase();
+        if (!raw) { toast('Enter a value to match', 'err'); return; }
+        const colSel = $('hl-col').value;
+
+        tableEl.querySelectorAll('tbody td[data-ci]').forEach(td => {
+          const ci = parseInt(td.dataset.ci, 10);
+          if (colSel !== '__all' && ci !== parseInt(colSel, 10)) return;
+          const sp = td.querySelector('.cell-display');
+          if (!sp) return;
+          const cellText = sp.textContent.toLowerCase();
+          if (cellText.includes(raw)) {
+            td.classList.remove('hl-yellow', 'hl-green', 'hl-red', 'hl-blue', 'hl-purple', 'hl-orange');
+            td.classList.add(hlColor);
+          }
+        });
+
+        closeModal('modal-highlight');
+        toast('Cells highlighted', 'ok');
+      });
+
+      $('btn-clear-hl').addEventListener('click', () => {
+        tableEl.querySelectorAll('td').forEach(td => {
+          td.classList.remove('hl-yellow', 'hl-green', 'hl-red', 'hl-blue', 'hl-purple', 'hl-orange');
+        });
+        toast('Highlights cleared');
+      });
+
+      // QUICK SEARCH
+      $('quickSearch').addEventListener('input', function () {
+        quickQ = this.value.trim().toLowerCase();
+        applyVisibility();
+      });
+
+      /* ─────────────────────────────
+         DROP ZONE
+      ───────────────────────────── */
+      const dropzone = $('dropzone');
+      const fileInput = $('fileInput');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+      dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+      dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('drag');
+        const file = e.dataTransfer.files[0];
+        if (file) readFile(file);
+      });
+      fileInput.addEventListener('change', e => {
+        if (e.target.files[0]) readFile(e.target.files[0]);
+      });
+
+      function readFile(file) {
+        if (!file.name.match(/\.(csv|txt)$/i) && file.type !== 'text/csv' && file.type !== 'text/plain') {
+          toast('Please select a .csv or .txt file', 'err');
+          return;
+        }
+        showLoading(file.name);
+        const reader = new FileReader();
+        reader.onload = e => loadData(e.target.result, file.name);
+        reader.onerror = () => { hideLoading(); toast('Could not read file', 'err'); };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+   
+
+      /* ─────────────────────────────
+         FAQ ACCORDION
+      ───────────────────────────── */
+      QA('.faq-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const isOpen = item.classList.contains('open');
+          QA('.faq-item.open').forEach(i => {
+            i.classList.remove('open');
+            i.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+            i.querySelector('.faq-body').style.maxHeight = '';
+          });
+          if (!isOpen) {
+            item.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+            const body = item.querySelector('.faq-body');
+            body.style.maxHeight = body.scrollHeight + 'px';
+          }
+        });
+      });
+
+    })(); 
+
+    /* =========================
+       CERAVIEW THEME TOGGLE
+    ========================= */
+
+       document.getElementById("themeToggle").onclick = () => {
+      const h = document.documentElement;
+      h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      document.getElementById("themeIcon").textContent = h.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("theme", h.getAttribute("data-theme"));
+    };
+
+    window.addEventListener("load", () => {
+      const savedTheme = localStorage.getItem("theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      document.getElementById("themeIcon").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    });
+
+
+  </script>
+</body>
+
+</html>

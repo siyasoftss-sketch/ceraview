@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /check/
+Disallow: /*.js.map
+Disallow: /*.css.map
+
+Sitemap: https://www.ceraview.com/sitemap.xml

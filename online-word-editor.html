@@ -1,0 +1,3575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceraview — Word Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Light Mode Colors */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            --border-color: #e2e8f0;
+            --header-bg: #ffffff;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.1);
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gradient-main: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-light: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+
+            /* Legacy & Functional Mappings */
+            --ink: var(--text-primary);
+            --ink-2: var(--text-secondary);
+            --ink-3: var(--text-tertiary);
+            --ink-4: var(--text-tertiary);
+            --paper: var(--bg-primary);
+            --paper-2: var(--bg-tertiary);
+            --paper-3: var(--border-color);
+            --paper-4: var(--border-color);
+            --accent: var(--accent-primary);
+            --accent-soft: rgba(59, 130, 246, 0.08);
+            --accent-2: var(--accent-secondary);
+            --accent-2-soft: rgba(139, 92, 246, 0.08);
+            --green: var(--success);
+            --green-soft: rgba(16, 185, 129, 0.08);
+            --doc-white: var(--bg-secondary);
+            --canvas-bg-fixed: #f1f5f9;
+            --canvas-grid-dot-fixed: #e2e8f0;
+            --shadow-doc: 0 8px 30px rgba(0,0,0,0.04);
+            
+            --radius: 8px;
+            --radius-sm: 5px;
+            --radius-lg: 14px;
+            --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+            --font-sans: 'DM Sans', sans-serif;
+            --font-mono: 'DM Mono', monospace;
+            --font-display: 'Playfair Display', serif;
+            --header-h: 52px;
+            --ribbon-h: 90px;
+        }
+
+        /* Dark Mode */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border-color: #334155;
+            --header-bg: #1e293b;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
+            --accent-primary: #60a5fa;
+            --accent-secondary: #a78bfa;
+            --accent-tertiary: #f472b6;
+            --shadow-doc: 0 8px 32px rgba(0,0,0,0.4);
+            --doc-white: var(--bg-secondary);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { font-size: 15px; scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* ── HEADER ── */
+        .app-header {
+            height: var(--header-h);
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+            z-index: 200;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--ink);
+            text-decoration: none;
+            letter-spacing: -0.3px;
+            margin-right: 4px;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--gradient-main);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .header-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--paper-3);
+            margin: 0 4px;
+        }
+
+        .doc-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .doc-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink-2);
+            background: none;
+            border: none;
+            outline: none;
+            font-family: var(--font-sans);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            cursor: text;
+            transition: background var(--transition);
+            min-width: 160px;
+        }
+
+        .doc-title:hover, .doc-title:focus {
+            background: var(--paper-2);
+            color: var(--ink);
+        }
+
+        .save-indicator {
+            font-size: 11.5px;
+            color: var(--ink-4);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-mono);
+        }
+
+        .save-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .hbtn {
+            height: 32px;
+            padding: 0 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all var(--transition);
+            white-space: nowrap;
+        }
+
+        .hbtn-ghost {
+            background: transparent;
+            color: var(--ink-3);
+            border-color: transparent;
+        }
+
+        .hbtn-ghost:hover {
+            background: var(--paper-2);
+            color: var(--ink);
+        }
+
+        .hbtn-outline {
+            background: transparent;
+            color: var(--ink-2);
+            border-color: var(--paper-3);
+        }
+
+        .hbtn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .hbtn-primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .hbtn-primary:hover {
+            background: #b04a22;
+            border-color: #b04a22;
+            box-shadow: 0 4px 12px rgba(192,82,42,0.3);
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: transparent;
+            color: var(--ink-3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all var(--transition);
+        }
+
+        .icon-btn:hover {
+            background: var(--paper-2);
+            color: var(--ink);
+        }
+
+        /* ── RIBBON ── */
+        .ribbon {
+            background: var(--doc-white);
+            border-bottom: 1px solid var(--paper-3);
+            flex-shrink: 0;
+            display: none;
+        }
+
+        .ribbon.visible { display: block; }
+
+        .ribbon-tabs {
+            display: flex;
+            padding: 0 16px;
+            gap: 0;
+            border-bottom: 1px solid var(--paper-3);
+            background: var(--paper-2);
+        }
+
+        .rtab {
+            padding: 8px 16px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--ink-3);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition);
+            letter-spacing: 0.1px;
+            white-space: nowrap;
+        }
+
+        .rtab:hover { color: var(--ink); background: var(--paper-3); }
+
+        .rtab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: var(--doc-white);
+            font-weight: 600;
+        }
+
+        .ribbon-panel {
+            display: none;
+            padding: 10px 16px;
+            gap: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+            align-items: stretch;
+        }
+
+        .ribbon-panel::-webkit-scrollbar { display: none; }
+        .ribbon-panel.active { display: flex; }
+
+        .rgroup {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            border-right: 1px solid var(--paper-3);
+            flex-shrink: 0;
+            min-width: fit-content;
+        }
+
+        .rgroup:last-child { border-right: none; }
+
+        .rgroup-row {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .rgroup-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--ink-4);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-family: var(--font-mono);
+        }
+
+        .rtool {
+            height: 32px;
+            min-width: 32px;
+            padding: 0 7px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--ink-2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 13px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            transition: all var(--transition);
+            white-space: nowrap;
+        }
+
+        .rtool i { font-size: 13px; }
+
+        .rtool:hover {
+            background: var(--paper-2);
+            border-color: var(--paper-3);
+            color: var(--ink);
+        }
+
+        .rtool.active {
+            background: var(--accent-soft);
+            border-color: rgba(192,82,42,0.25);
+            color: var(--accent);
+        }
+
+        .rtool.primary-tool {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            padding: 0 12px;
+        }
+
+        .rtool.primary-tool:hover {
+            background: #b04a22;
+        }
+
+        .rtool-label {
+            font-size: 11px;
+            display: none;
+        }
+
+        @media (min-width: 900px) {
+            .rtool-label { display: inline; }
+        }
+
+        .rselect {
+            height: 30px;
+            padding: 0 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--paper-3);
+            background: var(--paper);
+            color: var(--ink-2);
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+            outline: none;
+            cursor: pointer;
+            transition: border-color var(--transition);
+        }
+
+        .rselect:hover, .rselect:focus { border-color: var(--accent); }
+
+        .color-wrap {
+            position: relative;
+        }
+
+        .color-wrap input[type="color"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .color-swatch {
+            display: block;
+            width: 16px;
+            height: 3px;
+            border-radius: 1px;
+            margin-top: 2px;
+        }
+
+        /* ── LAYOUT SHELL ── */
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 240px;
+            background: var(--doc-white);
+            border-right: 1px solid var(--paper-3);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: width var(--transition), opacity var(--transition);
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            border-right: none;
+        }
+
+        .sidebar-head {
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink-4);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-family: var(--font-mono);
+            border-bottom: 1px solid var(--paper-3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--paper-3);
+            flex-shrink: 0;
+        }
+
+        .stab {
+            flex: 1;
+            padding: 8px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--ink-3);
+            cursor: pointer;
+            text-align: center;
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition);
+        }
+
+        .stab:hover { color: var(--ink); }
+
+        .stab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--paper-3) transparent;
+        }
+
+        .nav-item {
+            padding: 7px 10px;
+            font-size: 13px;
+            color: var(--ink-3);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition);
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover { background: var(--paper-2); color: var(--ink); }
+
+        .nav-item.h1 { font-weight: 600; color: var(--ink-2); }
+        .nav-item.h2 { padding-left: 20px; font-size: 12.5px; }
+        .nav-item.h3 { padding-left: 30px; font-size: 12px; color: var(--ink-4); }
+
+        .style-btn {
+            display: block;
+            width: 100%;
+            padding: 9px 12px;
+            margin-bottom: 4px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--paper-3);
+            background: var(--paper);
+            color: var(--ink-2);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition);
+        }
+
+        .style-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+        /* ── CANVAS AREA ── */
+        .canvas-area {
+            flex: 1;
+            overflow: auto;
+            background: var(--canvas-bg-fixed);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 32px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--paper-3) transparent;
+            position: relative;
+            /* Critical: allow horizontal scroll for landscape wide docs */
+            min-width: 0;
+        }
+
+        /* ── RIGHT PAGE SIDEBAR ── */
+        .page-sidebar {
+            width: 190px;
+            background: var(--doc-white);
+            border-left: 1px solid var(--paper-3);
+            display: none;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .page-sidebar.visible { display: flex; }
+        .page-side-head {
+            padding: 12px;
+            border-bottom: 1px solid var(--paper-3);
+        }
+        .page-side-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink-4);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-family: var(--font-mono);
+            margin-bottom: 8px;
+        }
+        .page-add-btn {
+            width: 100%;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--paper-3);
+            background: var(--paper);
+            color: var(--ink-2);
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .page-add-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .page-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .page-item {
+            border: 1px solid var(--paper-3);
+            border-radius: var(--radius-sm);
+            background: var(--paper);
+            color: var(--ink-3);
+            font-size: 12px;
+            padding: 8px 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition);
+        }
+        .page-item:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .page-item.active {
+            border-color: rgba(192,82,42,0.28);
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Landscape: canvas needs to scroll horizontally, not clip */
+        body.landscape-mode .canvas-area {
+            align-items: flex-start;
+            overflow-x: auto;
+            overflow-y: auto;
+        }
+
+        .canvas-area::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(192,82,42,0.03) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 90%, rgba(42,107,192,0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .canvas-grid {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, var(--canvas-grid-dot-fixed) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* ── UPLOAD ZONE ── */
+        .upload-zone {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .upload-hero {
+            text-align: center;
+        }
+
+        .upload-icon-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-soft), var(--paper-2));
+            border: 2px solid var(--paper-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            color: var(--accent);
+            transition: all 300ms ease;
+        }
+
+        .upload-drop-area {
+            width: 100%;
+            max-width: 520px;
+            padding: 48px 40px;
+            border: 2px dashed var(--paper-4);
+            border-radius: var(--radius-lg);
+            background: var(--doc-white);
+            text-align: center;
+            cursor: pointer;
+            transition: all 250ms ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .upload-drop-area:hover,
+        .upload-drop-area.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .upload-drop-area:hover .upload-icon-ring {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(192,82,42,0.12), rgba(192,82,42,0.04));
+        }
+
+        .upload-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .upload-sub {
+            font-size: 13.5px;
+            color: var(--ink-3);
+            line-height: 1.7;
+        }
+
+        .upload-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 400px;
+            color: var(--ink-4);
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .upload-divider::before, .upload-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--paper-3);
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .upload-btn {
+            height: 40px;
+            padding: 0 20px;
+            border-radius: var(--radius);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition);
+        }
+
+        .upload-btn-primary {
+            background: var(--accent);
+            color: white;
+            border: 1px solid var(--accent);
+            box-shadow: 0 4px 14px rgba(192,82,42,0.25);
+        }
+
+        .upload-btn-primary:hover {
+            background: #b04a22;
+            box-shadow: 0 6px 20px rgba(192,82,42,0.35);
+            transform: translateY(-1px);
+        }
+
+        .upload-btn-secondary {
+            background: var(--doc-white);
+            color: var(--ink-2);
+            border: 1px solid var(--paper-3);
+        }
+
+        .upload-btn-secondary:hover {
+            border-color: var(--ink-3);
+            color: var(--ink);
+            background: var(--paper-2);
+        }
+
+        /* ── DOCUMENT PAGE ── */
+        .doc-wrapper {
+            position: relative;
+            z-index: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            /* Don't clip wide landscape pages */
+            min-width: fit-content;
+        }
+
+        .doc-wrapper.visible { display: flex; }
+
+        /* Landscape: let the wrapper be exactly as wide as needed */
+        body.landscape-mode .doc-wrapper {
+            width: auto;
+            align-items: flex-start;
+        }
+
+        .doc-page {
+            display: flex;
+            flex-direction: column;
+            background: var(--doc-white);
+            width: 794px;
+            min-height: 1123px;
+            padding: 0 96px;
+            box-shadow: var(--shadow-doc);
+            outline: none;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            line-height: 1.7;
+            color: #1a1816;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            flex-shrink: 0;
+            border-radius: 2px;
+            transform-origin: top center;
+            transition: box-shadow 200ms ease;
+        }
+        
+        .doc-body {
+            flex: 1;
+            outline: none;
+            caret-color: var(--accent);
+        }
+
+        [data-theme="dark"] .doc-page {
+            color: #1a1816;
+            background: #ffffff;
+        }
+
+        .doc-page:focus-within {
+            box-shadow: var(--shadow-doc), 0 0 0 1px var(--paper-3);
+        }
+
+        .doc-page h1 { font-family: var(--font-display); font-size: 28px; margin: 24px 0 12px; color: #0f0e0d; font-weight: 700; }
+        .doc-page h2 { font-size: 22px; margin: 20px 0 10px; font-weight: 600; color: #1a1816; }
+        .doc-page h3 { font-size: 17px; margin: 16px 0 8px; font-weight: 600; }
+        .doc-page p { margin: 10px 0; }
+        /* Table always fits within the page — no horizontal scroll */
+        .doc-page table {
+            width: 100%;
+            max-width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 12.5px;
+            table-layout: auto;
+            overflow: hidden;
+        }
+        .doc-page th {
+            background: #f8f6f2;
+            font-weight: 600;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+            min-width: 0;
+        }
+        .doc-page td {
+            padding: 6px 8px;
+            border: 1px solid #e0ddd8;
+            vertical-align: top;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+            min-width: 0;
+        }
+        .doc-page img { max-width: 100%; height: auto; margin: 12px 0; border-radius: 4px; display: block; }
+        .doc-page ul, .doc-page ol { margin: 12px 0; padding-left: 28px; }
+        .doc-page li { margin: 6px 0; }
+        .doc-page hr { border: none; border-top: 1px solid #ddd; margin: 28px 0; }
+        .doc-page hr[data-page-break] {
+            border: 0;
+            border-top: 2px dashed #d9d3ca;
+            margin: 26px 0;
+            position: relative;
+        }
+        .doc-page hr[data-page-break]::after {
+            content: 'Page Break';
+            position: absolute;
+            top: -10px;
+            right: 0;
+            font-size: 10px;
+            letter-spacing: .04em;
+            color: #9a9288;
+            background: var(--doc-white);
+            padding: 0 6px;
+            text-transform: uppercase;
+        }
+
+        [data-theme="dark"] .doc-page h1 { color: #0f0e0d; }
+        [data-theme="dark"] .doc-page h2 { color: #1a1816; }
+        [data-theme="dark"] .doc-page th { background: #f8f6f2; border-color: #ddd; }
+        [data-theme="dark"] .doc-page td { border-color: #e0ddd8; }
+        [data-theme="dark"] .doc-page hr { border-color: #ddd; }
+        [data-theme="dark"] .doc-page hr[data-page-break] {
+            border-top-color: #d9d3ca;
+        }
+        [data-theme="dark"] .doc-page hr[data-page-break]::after {
+            color: #9a9288;
+            background: #ffffff;
+        }
+
+        body.landscape-mode .doc-page {
+            width: 1122px;
+            min-height: 794px;
+            padding: 0 80px;
+            overflow: visible;
+        }
+
+        body.landscape-mode .doc-page table {
+            font-size: 9px;
+            table-layout: auto;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        body.landscape-mode .doc-page th,
+        body.landscape-mode .doc-page td {
+            padding: 2px 3px;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        @media (max-width: 1080px) {
+            .page-sidebar { display: none !important; }
+            .sidebar { width: 210px; }
+            .canvas-area { padding: 20px 12px 110px; }
+            .doc-wrapper { width: 100%; min-width: 0; align-items: center; }
+            .doc-page {
+                width: min(100%, 920px);
+                min-height: calc(100vh - 230px);
+                padding-left: clamp(20px, 5vw, 56px);
+                padding-right: clamp(20px, 5vw, 56px);
+            }
+            .doc-header { padding-top: 30px; padding-bottom: 16px; min-height: 70px; }
+            .doc-footer { padding-top: 16px; padding-bottom: 30px; min-height: 70px; }
+            .rtool-label { display: none !important; }
+            .app-header { padding: 0 10px; }
+            .doc-title { max-width: 220px; }
+        }
+
+        @media (max-width: 860px) {
+            .app-body {
+                padding-bottom: 150px;
+            }
+            .sidebar { display: none; }
+            .app-header { height: 52px; }
+            .header-brand span { display: none; }
+            .doc-title { max-width: 150px; font-size: 13px; }
+            .hbtn span { display: none; }
+
+            .ribbon.visible {
+                display: flex;
+                flex-direction: column;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 1600;
+                border-top: 1px solid var(--paper-3);
+                border-bottom: 0;
+                box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+            }
+
+            .ribbon-tabs {
+                padding: 0 8px;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                border-bottom: 1px solid var(--paper-3);
+            }
+            .ribbon-tabs::-webkit-scrollbar { display: none; }
+
+            .rtab {
+                padding: 9px 10px;
+                font-size: 11.5px;
+                flex-shrink: 0;
+            }
+
+            .ribbon-panel {
+                padding: 8px 8px 10px;
+                min-height: 74px;
+                background: var(--doc-white);
+                scroll-snap-type: x mandatory;
+            }
+
+            .rgroup {
+                padding: 0 8px;
+                scroll-snap-align: start;
+            }
+
+            .rgroup-label {
+                font-size: 9px;
+            }
+
+            .doc-page {
+                width: 100%;
+                min-height: calc(100vh - 220px);
+                padding: 18px 14px;
+                border-radius: 0;
+            }
+            .doc-header, .doc-footer { min-height: 56px; }
+            .doc-page table {
+                table-layout: auto;
+                width: 100%;
+            }
+            .canvas-area { padding: 10px 6px 172px; }
+            .status-bar.visible { display: none; }
+        }
+
+        /* ── STATUS BAR ── */
+        .status-bar {
+            height: 28px;
+            background: var(--paper-2);
+            border-top: 1px solid var(--paper-3);
+            display: none;
+            align-items: center;
+            padding: 0 16px;
+            gap: 16px;
+            font-size: 11.5px;
+            color: var(--ink-4);
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+        }
+
+        .status-bar.visible { display: flex; }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--paper-4);
+        }
+
+        .status-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .zoom-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .zoom-range {
+            width: 80px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .zoom-mini-btn {
+            background: none;
+            border: none;
+            color: var(--ink-4);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            line-height: 1;
+            transition: all var(--transition);
+        }
+
+        .zoom-mini-btn:hover { background: var(--paper-3); color: var(--ink); }
+
+        /* ── CONTEXT MENU ── */
+        .ctx-menu {
+            position: fixed;
+            background: var(--doc-white);
+            border: 1px solid var(--paper-3);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 6px 0;
+            z-index: 2000;
+            display: none;
+            min-width: 176px;
+            animation: ctx-appear 120ms ease;
+        }
+
+        @keyframes ctx-appear {
+            from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .ctx-item {
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--ink-2);
+            transition: all 100ms;
+        }
+
+        .ctx-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .ctx-item i {
+            width: 14px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .ctx-sep {
+            height: 1px;
+            background: var(--paper-3);
+            margin: 4px 0;
+        }
+
+        /* ── FIND & REPLACE ── */
+        .find-modal {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            width: 300px;
+            background: var(--doc-white);
+            border: 1px solid var(--paper-3);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 18px;
+            z-index: 1000;
+            display: none;
+            animation: ctx-appear 150ms ease;
+        }
+
+        .find-modal.visible { display: block; }
+
+        .find-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .find-modal-head h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .finput {
+            width: 100%;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--paper-3);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 13px;
+            font-family: var(--font-sans);
+            outline: none;
+            margin-bottom: 8px;
+            transition: border-color var(--transition);
+        }
+
+        .finput:focus { border-color: var(--accent); }
+
+        .fbtn-row { display: flex; gap: 6px; }
+
+        .fbtn {
+            flex: 1;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 12.5px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .fbtn-a { background: var(--accent); color: white; }
+        .fbtn-a:hover { background: #b04a22; }
+        .fbtn-b { background: var(--accent-2); color: white; }
+        .fbtn-b:hover { background: #1a5ba0; }
+        .fbtn-c { background: var(--green); color: white; margin-top: 6px; width: 100%; height: 32px; border-radius: var(--radius-sm); border: none; font-size: 12.5px; font-family: var(--font-sans); font-weight: 500; cursor: pointer; }
+        .fbtn-c:hover { background: #1a7c42; }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--ink);
+            color: var(--paper);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 300ms ease;
+            z-index: 9999;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success { background: var(--green); }
+        .toast.error { background: #c0302a; }
+        .toast.info { background: var(--accent-2); }
+
+        /* ── ORIENT BADGE ── */
+        .orient-badge {
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+
+        .orient-portrait { background: var(--accent-soft); color: var(--accent); }
+        .orient-landscape { background: var(--accent-2-soft); color: var(--accent-2); }
+
+        /* ── PRINT ── */
+        @media print {
+            .app-header, .ribbon, .sidebar, .page-sidebar, .status-bar, .canvas-grid, .upload-zone { display: none !important; }
+            body { overflow: visible !important; height: auto !important; }
+            .app-body { display: block !important; overflow: visible !important; }
+            .canvas-area { background: white !important; padding: 0 !important; overflow: visible !important; }
+            .doc-wrapper { display: flex !important; }
+            .doc-page { box-shadow: none !important; border-radius: 0 !important; width: 100% !important; }
+        }
+
+        /* ── RESPONSIVE NAV CLEANUP ── */
+        @media (max-width: 700px) {
+            .header-brand span { display: none; }
+            .hbtn-outline { display: none; }
+            .sidebar { display: none; }
+        }
+
+        /* Img controls */
+        img.document-img {
+            max-width: 100%;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            vertical-align: top;
+        }
+        img.selected-img {
+            outline: 2px solid var(--accent);
+        }
+        .img-overlay {
+            position: absolute;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .img-resizer {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: nwse-resize;
+            pointer-events: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .img-toolbar {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            box-shadow: var(--shadow-md);
+            border-radius: 6px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            pointer-events: auto;
+        }
+        .img-toolbar button {
+            background: none;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--ink-2);
+        }
+        .img-toolbar button:hover {
+            background: var(--paper-2);
+            color: var(--accent);
+        }
+
+        /* ── HEADERS & FOOTERS ── */
+        .doc-header, .doc-footer {
+            color: inherit;
+            outline: none;
+            min-height: 96px;
+        }
+        .doc-header {
+            padding-top: 48px;
+            padding-bottom: 24px;
+        }
+        .doc-footer {
+            padding-top: 24px;
+            padding-bottom: 48px;
+            margin-top: auto;
+        }
+        .doc-header:empty::before {
+            content: attr(data-placeholder);
+            color: #d0d0d0;
+            pointer-events: none;
+            font-style: italic;
+        }
+        .doc-footer:empty::before {
+            content: attr(data-placeholder);
+            color: #d0d0d0;
+            pointer-events: none;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+    <a href="index.html" class="header-brand">
+        <div class="brand-icon"><i class="fas fa-file-word"></i></div>
+        <span>Ceraview</span>
+    </a>
+    <div class="header-sep"></div>
+    <div class="doc-title-wrap">
+        <input type="text" class="doc-title" id="docTitle" value="Untitled Document" spellcheck="false">
+        <div class="save-indicator" id="saveIndicator" style="display:none;">
+            <div class="save-dot"></div>
+            <span>Saved</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="hbtn hbtn-ghost" onclick="window.print()" title="Print">
+            <i class="fas fa-print"></i><span>Print</span>
+        </button>
+        <button class="hbtn hbtn-outline" onclick="saveFile()" title="Save DOCX">
+            <i class="fas fa-download"></i><span>Download</span>
+        </button>
+        <div class="header-sep"></div>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme"><i class="fas fa-moon" id="themeIcon"></i></button>
+    </div>
+</header>
+
+<!-- ── RIBBON ── -->
+<div class="ribbon" id="ribbon">
+    <div class="ribbon-tabs">
+        <div class="rtab active" onclick="showTab('home')">Home</div>
+        <div class="rtab" onclick="showTab('insert')">Insert</div>
+        <div class="rtab" onclick="showTab('layout')">Layout</div>
+        <div class="rtab" onclick="showTab('review')">Review</div>
+        <div class="rtab" onclick="showTab('advanced')">Advanced</div>
+        <div class="rtab" onclick="showTab('viewTab')">View</div>
+        <div class="rtab" onclick="showTab('fileTab')">File</div>
+    </div>
+    <!-- HOME -->
+    <div id="home" class="ribbon-panel active">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <select id="fontFamily" class="rselect" style="width:110px" onchange="changeFontFamily(this.value)">
+                    <option value="Georgia">Georgia</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Calibri" selected>Calibri</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="DM Sans">DM Sans</option>
+                </select>
+                <select id="fontSize" class="rselect" style="width:62px" onchange="changeFontSize(this.value)">
+                    <option value="12px">12</option>
+                    <option value="14px">14</option>
+                    <option value="16px" selected>16</option>
+                    <option value="18px">18</option>
+                    <option value="20px">20</option>
+                    <option value="24px">24</option>
+                    <option value="32px">32</option>
+                </select>
+            </div>
+            <span class="rgroup-label">Font</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" id="btnBold" onclick="cmd('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                <button class="rtool" id="btnItalic" onclick="cmd('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                <button class="rtool" id="btnUnderline" onclick="cmd('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+                <button class="rtool" id="btnStrike" onclick="cmd('strikethrough')" title="Strikethrough"><i class="fas fa-strikethrough"></i></button>
+                <button class="rtool" onclick="cmd('removeFormat')" title="Clear formatting"><i class="fas fa-eraser"></i></button>
+            </div>
+            <span class="rgroup-label">Style</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="applyStyle('h1')">H1</button>
+                <button class="rtool" onclick="applyStyle('h2')">H2</button>
+                <button class="rtool" onclick="applyStyle('h3')">H3</button>
+                <button class="rtool" onclick="applyStyle('p')"><i class="fas fa-paragraph"></i></button>
+            </div>
+            <span class="rgroup-label">Heading</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <div class="color-wrap">
+                    <button class="rtool" title="Text color">
+                        <i class="fas fa-font"></i>
+                        <div id="textColorSwatch" class="color-swatch" style="background:#1a1816;"></div>
+                    </button>
+                    <input type="color" id="fontColor" onchange="changeFontColor(this.value)" value="#1a1816">
+                </div>
+                <div class="color-wrap">
+                    <button class="rtool" title="Highlight">
+                        <i class="fas fa-highlighter"></i>
+                        <div id="bgColorSwatch" class="color-swatch" style="background:#fff176;"></div>
+                    </button>
+                    <input type="color" id="bgColor" onchange="changeBackgroundColor(this.value)" value="#fff176">
+                </div>
+            </div>
+            <span class="rgroup-label">Color</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" id="btnLeft" onclick="cmd('justifyLeft')" title="Left"><i class="fas fa-align-left"></i></button>
+                <button class="rtool" id="btnCenter" onclick="cmd('justifyCenter')" title="Center"><i class="fas fa-align-center"></i></button>
+                <button class="rtool" id="btnRight" onclick="cmd('justifyRight')" title="Right"><i class="fas fa-align-right"></i></button>
+                <button class="rtool" id="btnJustify" onclick="cmd('justifyFull')" title="Justify"><i class="fas fa-align-justify"></i></button>
+            </div>
+            <span class="rgroup-label">Align</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <select id="lineSpacing" class="rselect" style="width:74px" onchange="changeLineSpacing(this.value)">
+                    <option value="1.15">1.15</option>
+                    <option value="1.5" selected>1.5</option>
+                    <option value="2">2.0</option>
+                    <option value="2.5">2.5</option>
+                    <option value="3">3.0</option>
+                </select>
+                <button class="rtool" onclick="cmd('subscript')" title="Subscript"><i class="fas fa-subscript"></i></button>
+                <button class="rtool" onclick="cmd('superscript')" title="Superscript"><i class="fas fa-superscript"></i></button>
+            </div>
+            <span class="rgroup-label">Paragraph</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="cmd('insertUnorderedList')" title="Bullet list"><i class="fas fa-list-ul"></i></button>
+                <button class="rtool" onclick="cmd('insertOrderedList')" title="Numbered list"><i class="fas fa-list-ol"></i></button>
+                <button class="rtool" onclick="cmd('outdent')" title="Outdent"><i class="fas fa-outdent"></i></button>
+                <button class="rtool" onclick="cmd('indent')" title="Indent"><i class="fas fa-indent"></i></button>
+            </div>
+            <span class="rgroup-label">List</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="showFindReplace()"><i class="fas fa-search"></i> <span class="rtool-label">Find</span></button>
+            </div>
+            <span class="rgroup-label">Search</span>
+        </div>
+    </div>
+
+    <!-- INSERT -->
+    <div id="insert" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="document.getElementById('imgInput').click()"><i class="fas fa-image"></i> <span class="rtool-label">Image</span></button>
+                <input type="file" id="imgInput" accept="image/*" hidden>
+                <button class="rtool" onclick="insertTable()"><i class="fas fa-table"></i> <span class="rtool-label">Table</span></button>
+                <button class="rtool" onclick="addRow()" title="Add Row"><i class="fas fa-plus-square"></i></button>
+                <button class="rtool" onclick="addColumn()" title="Add Col"><i class="fas fa-columns"></i></button>
+                <button class="rtool" onclick="deleteRow()" title="Del Row"><i class="fas fa-minus-square"></i></button>
+                <button class="rtool" onclick="deleteTable()" title="Del Table"><i class="fas fa-trash-alt"></i></button>
+                <div class="color-wrap">
+                    <button class="rtool" title="Cell color"><i class="fas fa-fill-drip"></i></button>
+                    <input type="color" onchange="changeTableCellColor(this.value)" value="#ffffff">
+                </div>
+                <button class="rtool" onclick="toggleTableBorders()" title="Borders"><i class="fas fa-border-all"></i></button>
+            </div>
+            <span class="rgroup-label">Tables & Images</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="insertLink()"><i class="fas fa-link"></i> <span class="rtool-label">Link</span></button>
+                <button class="rtool" onclick="insertHorizontalRule()"><i class="fas fa-minus"></i> <span class="rtool-label">Line</span></button>
+                <button class="rtool" onclick="insertPageBreak()"><i class="fas fa-file-alt"></i> <span class="rtool-label">Break</span></button>
+            </div>
+            <span class="rgroup-label">Elements</span>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div id="layout" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool active" id="btnPortrait" onclick="toggleOrientation('portrait')"><i class="fas fa-portrait"></i> <span class="rtool-label">Portrait</span></button>
+                <button class="rtool" id="btnLandscape" onclick="toggleOrientation('landscape')"><i class="fas fa-image"></i> <span class="rtool-label">Landscape</span></button>
+                <span id="orientBadge" class="orient-badge orient-portrait">↕ Portrait</span>
+            </div>
+            <span class="rgroup-label">Orientation</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <select class="rselect" onchange="changeMargins(this.value)">
+                    <option value="96px">Normal 1"</option>
+                    <option value="48px">Narrow 0.5"</option>
+                    <option value="144px">Wide 1.5"</option>
+                </select>
+                <select class="rselect" onchange="changePageSize(this.value)">
+                    <option value="A4">A4</option>
+                    <option value="Letter">Letter</option>
+                    <option value="A3">A3</option>
+                </select>
+            </div>
+            <span class="rgroup-label">Page Setup</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="updateZoom(ZoomLevel-0.1)" title="Zoom out"><i class="fas fa-search-minus"></i></button>
+                <span id="zoomDisplay" style="font-size:12px;min-width:38px;text-align:center;font-family:var(--font-mono);">100%</span>
+                <button class="rtool" onclick="updateZoom(ZoomLevel+0.1)" title="Zoom in"><i class="fas fa-search-plus"></i></button>
+                <button class="rtool" onclick="autoFitZoom()" title="Fit"><i class="fas fa-expand-arrows-alt"></i></button>
+            </div>
+            <span class="rgroup-label">Zoom</span>
+        </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="review" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="checkWordCount()"><i class="fas fa-calculator"></i> <span class="rtool-label">Stats</span></button>
+                <button class="rtool" onclick="changeCase('upper')"><span style="font-size:11px;font-weight:700">AA</span></button>
+                <button class="rtool" onclick="changeCase('lower')"><span style="font-size:11px">aa</span></button>
+            </div>
+            <span class="rgroup-label">Proofing</span>
+        </div>
+    </div>
+
+    <!-- ADVANCED -->
+    <div id="advanced" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="generateTOC()"><i class="fas fa-list"></i> <span class="rtool-label">TOC</span></button>
+                <button class="rtool" onclick="insertDateTime()"><i class="fas fa-calendar-alt"></i> <span class="rtool-label">Date/Time</span></button>
+                <button class="rtool" onclick="insertDocumentWatermark()"><i class="fas fa-stamp"></i> <span class="rtool-label">Watermark</span></button>
+            </div>
+            <span class="rgroup-label">Smart Insert</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="togglePageNumbering()"><i class="fas fa-hashtag"></i> <span class="rtool-label">Page #</span></button>
+                <button class="rtool" onclick="cleanDocumentText()"><i class="fas fa-broom"></i> <span class="rtool-label">Cleanup</span></button>
+                <button class="rtool" onclick="toggleFocusMode()"><i class="fas fa-expand"></i> <span class="rtool-label">Focus</span></button>
+            </div>
+            <span class="rgroup-label">Document Tools</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="applyQuickTemplate('professional')"><i class="fas fa-briefcase"></i> <span class="rtool-label">Pro</span></button>
+                <button class="rtool" onclick="applyQuickTemplate('modern')"><i class="fas fa-magic"></i> <span class="rtool-label">Modern</span></button>
+                <button class="rtool" onclick="applyQuickTemplate('compact')"><i class="fas fa-compress-alt"></i> <span class="rtool-label">Compact</span></button>
+            </div>
+            <span class="rgroup-label">Templates</span>
+        </div>
+    </div>
+
+    <!-- VIEW -->
+    <div id="viewTab" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="toggleSidebar()"><i class="fas fa-columns"></i> <span class="rtool-label">Navigator</span></button>
+            </div>
+            <span class="rgroup-label">Panels</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="document.getElementById('themeToggle').click()"><i class="fas fa-moon"></i> <span class="rtool-label">Dark Mode</span></button>
+            </div>
+            <span class="rgroup-label">Theme</span>
+        </div>
+    </div>
+
+    <!-- FILE -->
+    <div id="fileTab" class="ribbon-panel">
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="createNewDoc()"><i class="fas fa-file-medical"></i> <span class="rtool-label">New</span></button>
+                <button class="rtool" onclick="fileInput.click()"><i class="fas fa-folder-open"></i> <span class="rtool-label">Open</span></button>
+            </div>
+            <span class="rgroup-label">File</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool primary-tool" onclick="saveFile()"><i class="fas fa-download"></i> <span class="rtool-label">Save DOCX</span></button>
+            </div>
+            <span class="rgroup-label">Export</span>
+        </div>
+        <div class="rgroup">
+            <div class="rgroup-row">
+                <button class="rtool" onclick="copyToClipboard()"><i class="fas fa-copy"></i></button>
+                <button class="rtool" onclick="undo()"><i class="fas fa-undo"></i></button>
+                <button class="rtool" onclick="redo()"><i class="fas fa-redo"></i></button>
+            </div>
+            <span class="rgroup-label">Clipboard</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── BODY ── -->
+<div class="app-body">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+            <span>Navigator</span>
+            <button class="icon-btn" onclick="toggleSidebar()" style="width:24px;height:24px;font-size:12px;"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-tabs">
+            <div class="stab active" onclick="switchSidebarTab('nav')">Outline</div>
+            <div class="stab" onclick="switchSidebarTab('styles')">Styles</div>
+        </div>
+        <div class="sidebar-body">
+            <div id="sideNav">
+                <div id="navigationPane" style="color:var(--ink-4);font-size:12.5px;font-style:italic;">Headings appear here…</div>
+            </div>
+            <div id="sideStyles" style="display:none">
+                <button class="style-btn" onclick="applyStyle('h1')" style="font-size:18px;font-weight:700;">Heading 1</button>
+                <button class="style-btn" onclick="applyStyle('h2')" style="font-size:15px;font-weight:600;">Heading 2</button>
+                <button class="style-btn" onclick="applyStyle('h3')" style="font-size:13px;font-weight:600;">Heading 3</button>
+                <button class="style-btn" onclick="applyStyle('p')">Normal Text</button>
+                <button class="style-btn" onclick="cmd('bold')" style="font-weight:700;">Bold</button>
+                <button class="style-btn" onclick="cmd('italic')" style="font-style:italic;">Italic</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Canvas -->
+    <main class="canvas-area" id="canvasArea">
+        <div class="canvas-grid"></div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-drop-area" id="fileDropArea">
+                <div class="upload-icon-ring">
+                    <i class="fas fa-file-word"></i>
+                </div>
+                <div class="upload-title">Drop your document</div>
+                <div class="upload-sub">Drag & drop a .docx file here<br>or click to browse from your computer</div>
+                <input type="file" id="fileInput" accept=".docx" hidden>
+            </div>
+            <div class="upload-divider">or</div>
+            <div class="upload-actions">
+                <button class="upload-btn upload-btn-primary" id="createNewDocBtn">
+                    <i class="fas fa-plus"></i> New Document
+                </button>
+                <button class="upload-btn upload-btn-secondary" onclick="fileInput.click()">
+                    <i class="fas fa-folder-open"></i> Open File
+                </button>
+            </div>
+        </div>
+
+        <!-- Document -->
+        <div class="doc-wrapper" id="docWrapper">
+            <div class="doc-page" id="docPage">
+                <div id="docHeader" class="doc-header" contenteditable="true" data-placeholder="Header"></div>
+                <div id="editor" class="doc-body" contenteditable="true"></div>
+                <div id="docFooter" class="doc-footer" contenteditable="true" data-placeholder="Footer"></div>
+            </div>
+        </div>
+    </main>
+    <aside class="page-sidebar" id="pageSidebar">
+        <div class="page-side-head">
+            <div class="page-side-title">Pages</div>
+            <button class="page-add-btn" onclick="addNewPage()">+ New Page</button>
+        </div>
+        <div class="page-list" id="pageList"></div>
+    </aside>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar" id="statusBar">
+    <span id="wordCount">0 words</span>
+    <div class="status-dot"></div>
+    <span id="charCount">0 characters</span>
+    <div class="status-dot"></div>
+    <span id="pageCount">Page 1 of 1</span>
+    <div class="status-right">
+        <div class="zoom-bar">
+            <button class="zoom-mini-btn" onclick="updateZoom(ZoomLevel-0.1)">−</button>
+            <input type="range" class="zoom-range" id="zoomSlider" min="30" max="250" value="100" step="5" oninput="updateZoom(this.value/100)">
+            <button class="zoom-mini-btn" onclick="updateZoom(ZoomLevel+0.1)">+</button>
+            <span id="zoomLabel" style="min-width:38px;text-align:right;font-family:var(--font-mono);">100%</span>
+        </div>
+        <div class="status-dot"></div>
+        <span id="saveStatus">Ready</span>
+    </div>
+</div>
+
+<!-- Find & Replace -->
+<div class="find-modal" id="findReplaceModal">
+    <div class="find-modal-head">
+        <h4>Find & Replace</h4>
+        <button class="icon-btn" onclick="closeFindReplace()" style="width:24px;height:24px;font-size:12px;"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="text" class="finput" id="findInput" placeholder="Find…">
+    <input type="text" class="finput" id="replaceInput" placeholder="Replace with…">
+    <div class="fbtn-row">
+        <button class="fbtn fbtn-a" onclick="findText()">Find Next</button>
+        <button class="fbtn fbtn-b" onclick="replaceText()">Replace</button>
+    </div>
+    <button class="fbtn-c" onclick="replaceAllText()">Replace All</button>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu" id="contextMenu">
+    <div class="ctx-item" onclick="cmd('bold')"><i class="fas fa-bold"></i> Bold</div>
+    <div class="ctx-item" onclick="cmd('italic')"><i class="fas fa-italic"></i> Italic</div>
+    <div class="ctx-item" onclick="cmd('underline')"><i class="fas fa-underline"></i> Underline</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="addRow()"><i class="fas fa-plus-square"></i> Add Table Row</div>
+    <div class="ctx-item" onclick="deleteRow()"><i class="fas fa-minus-square"></i> Delete Row</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" onclick="copyToClipboard()"><i class="fas fa-copy"></i> Copy All</div>
+    <div class="ctx-item" onclick="saveFile()"><i class="fas fa-download"></i> Save DOCX</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="FileSaver.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="docx.js"></script>
+
+<script>
+/* ─── STATE ─── */
+var editor = document.getElementById('editor');
+var fileInput = document.getElementById('fileInput');
+var dropArea = document.getElementById('fileDropArea');
+var uploadZone = document.getElementById('uploadZone');
+var docWrapper = document.getElementById('docWrapper');
+var ribbon = document.getElementById('ribbon');
+var statusBar = document.getElementById('statusBar');
+var pageSidebar = document.getElementById('pageSidebar');
+
+var undoStack = [], redoStack = [], ZoomLevel = 1;
+var _rTimer, isAutoOrient = true;
+var _isPaginating = false;
+var _showPageNumbers = false;
+
+/** Keeps formatting commands working after ribbon / color-picker focus steals the caret. */
+var _editorSelRange = null;
+
+function captureEditorSelectionForRibbon() {
+    if (!editor) return;
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0);
+    try {
+        if (!editor.contains(r.commonAncestorContainer)) return;
+        _editorSelRange = r.cloneRange();
+    } catch (e) {
+        _editorSelRange = null;
+    }
+}
+
+function restoreEditorSelectionForRibbon() {
+    if (!_editorSelRange || !editor) return false;
+    try {
+        if (!editor.contains(_editorSelRange.commonAncestorContainer)) {
+            _editorSelRange = null;
+            return false;
+        }
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(_editorSelRange);
+        return true;
+    } catch (e) {
+        _editorSelRange = null;
+        return false;
+    }
+}
+
+function ribbonSelectionAnchoredInTableCell(sel) {
+    if (!sel || !sel.rangeCount || !editor) return null;
+    var r = sel.getRangeAt(0);
+    var n = r.commonAncestorContainer;
+    var el = n.nodeType === 3 ? n.parentElement : n;
+    var cell = el && el.closest ? el.closest('td,th') : null;
+    if (cell && editor.contains(cell)) return cell;
+    return null;
+}
+
+function applyRibbonInlineStyle(cssPropCamel, cssValue) {
+    var sel = window.getSelection();
+    if (!sel.rangeCount || !editor) return false;
+    var r = sel.getRangeAt(0);
+    if (r.collapsed || !editor.contains(r.commonAncestorContainer)) return false;
+    try {
+        var span = document.createElement('span');
+        span.style[cssPropCamel] = cssValue;
+        r.surroundContents(span);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+if (editor) {
+    editor.addEventListener('mouseup', captureEditorSelectionForRibbon);
+    editor.addEventListener('keyup', captureEditorSelectionForRibbon);
+}
+
+// #region agent log
+function debugLandscapeTableLog(hypothesisId, message, data, runId) {
+    fetch('http://127.0.0.1:7495/ingest/bbb1c851-3f6e-41e3-bdb1-1c5519271a8a', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': '454a9b' }, body: JSON.stringify({ sessionId: '454a9b', runId: runId || 'pre-fix', hypothesisId: hypothesisId, location: 'online-word-editor.html:landscape-table', message: message, data: data || {}, timestamp: Date.now() }) }).catch(function () {});
+}
+
+function debugTableSelectionLog(hypothesisId, message, data, runId) {
+    fetch('http://127.0.0.1:7495/ingest/bbb1c851-3f6e-41e3-bdb1-1c5519271a8a', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': '454a9b' }, body: JSON.stringify({ sessionId: '454a9b', runId: runId || 'style-repro', hypothesisId: hypothesisId, location: 'online-word-editor.html:table-style', message: message, data: data || {}, timestamp: Date.now() }) }).catch(function () {});
+}
+
+function dbgSnapshotRibbonStyle(styleCommand) {
+    var sel = window.getSelection();
+    var out = {
+        styleCommand: String(styleCommand),
+        rangeCount: sel.rangeCount,
+        collapsed: sel.rangeCount ? sel.isCollapsed : true
+    };
+    var fe = document.activeElement;
+    out.activeTag = fe ? fe.tagName : '';
+    out.activeIdOrClass = fe ? (fe.id || (typeof fe.className === 'string' ? fe.className.split(' ').slice(0, 3).join(' ') : '') || '') : '';
+    out.activeIsEditor = fe === editor;
+    out.activeIsRibbonSelect = !!(fe && typeof fe.closest === 'function' && fe.closest && fe.closest('.ribbon') && fe.tagName === 'SELECT');
+    if (!sel.rangeCount) {
+        debugTableSelectionLog('TS1', 'ribbon style snapshot', out, 'style-repro');
+        return out;
+    }
+    var n = sel.anchorNode;
+    var el = n && (n.nodeType === 3 ? n.parentElement : n);
+    out.anchorNodeName = n ? n.nodeName : '';
+    var chain = [];
+    var cur = el;
+    var i = 0;
+    while (cur && i < 14) {
+        chain.push(cur.nodeName);
+        if (cur === editor) {
+            out.anchorChainToEditor = chain.join('<');
+            break;
+        }
+        cur = cur.parentElement;
+        i++;
+    }
+    out.selectionInEditor = !!(el && editor.contains(el));
+    var tbl = el && el.closest ? el.closest('table') : null;
+    out.selectionInTable = !!(tbl && editor.contains(tbl));
+    out.inTableCell = !!(el && el.closest && el.closest('td,th') && editor.contains(el.closest('td,th')));
+    debugTableSelectionLog('TS1', 'ribbon style snapshot', out, 'style-repro');
+    return out;
+}
+// #endregion
+
+/* ─── LIBRARY POLYFILLS ─── */
+window.addEventListener('load', function() {
+    if (typeof docx === 'undefined') { showToast('docx library failed. Refresh page.', 'error'); return; }
+    if (!docx.HeadingLevel) docx.HeadingLevel = { HEADING_1:'Heading1',HEADING_2:'Heading2',HEADING_3:'Heading3',HEADING_4:'Heading4',HEADING_5:'Heading5',HEADING_6:'Heading6' };
+    if (!docx.WidthType) docx.WidthType = { AUTO:'auto',DXA:'dxa',PCT:'pct',PERCENTAGE:'pct' };
+    if (!docx.PageOrientation) docx.PageOrientation = { PORTRAIT:'portrait',LANDSCAPE:'landscape' };
+});
+
+/* ─── TOAST ─── */
+var _toastTimer;
+function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(function() { t.className = 'toast'; }, 3200);
+}
+
+/* ─── TAB SWITCHER ─── */
+// Prevent focus loss to toolbar tools
+document.addEventListener('DOMContentLoaded', function() {
+    window.addEventListener('mousedown', function(e) {
+        var t = e.target;
+        if (!t.closest || !t.closest('#ribbon')) return;
+        if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && (t.type === 'color' || t.type === 'range'))) {
+            captureEditorSelectionForRibbon();
+        }
+    }, true);
+    document.querySelectorAll('.rtool, .color-swatch, .rselect, .rtab').forEach(function(el) {
+        el.addEventListener('mousedown', function(e) { 
+            // Let native select controls open normally.
+            if (e.target.closest('select')) return;
+            if(e.target.tagName !== 'INPUT' || e.target.type === 'color' || e.target.type === 'range') {
+                e.preventDefault(); 
+            }
+        });
+    });
+});
+
+function showTab(id) {
+    document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.ribbon-panel').forEach(p => p.classList.remove('active'));
+    var tab = document.querySelector('.rtab[onclick="showTab(\'' + id + '\')"]');
+    if (tab) tab.classList.add('active');
+    var panel = document.getElementById(id);
+    if (panel) panel.classList.add('active');
+}
+
+/* ─── SHOW EDITOR UI ─── */
+function showEditorUI() {
+    ribbon.classList.add('visible');
+    statusBar.classList.add('visible');
+    if (pageSidebar) pageSidebar.classList.add('visible');
+    uploadZone.style.display = 'none';
+    docWrapper.classList.add('visible');
+    document.getElementById('saveIndicator').style.display = 'flex';
+    renderRulers();
+}
+
+/* ─── SIDEBAR ─── */
+function toggleSidebar() {
+    var s = document.getElementById('sidebar');
+    s.classList.toggle('collapsed');
+    setTimeout(autoFitZoom, 120);
+}
+
+function switchSidebarTab(tab) {
+    document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+    document.getElementById('sideNav').style.display = 'none';
+    document.getElementById('sideStyles').style.display = 'none';
+    if (tab === 'nav') {
+        document.querySelector('.stab:nth-child(1)').classList.add('active');
+        document.getElementById('sideNav').style.display = 'block';
+        updateNavPane();
+    } else {
+        document.querySelector('.stab:nth-child(2)').classList.add('active');
+        document.getElementById('sideStyles').style.display = 'block';
+    }
+}
+
+function updateNavPane() {
+    var pane = document.getElementById('navigationPane');
+    var hs = editor.querySelectorAll('h1,h2,h3');
+    if (!hs.length) { pane.innerHTML = '<div style="color:var(--ink-4);font-size:12.5px;font-style:italic;">No headings yet…</div>'; return; }
+    pane.innerHTML = '';
+    hs.forEach(function(h) {
+        var d = document.createElement('div');
+        d.className = 'nav-item ' + h.tagName.toLowerCase();
+        d.textContent = h.textContent.trim() || 'Untitled';
+        d.onclick = function() { h.scrollIntoView({ behavior:'smooth', block:'center' }); };
+        pane.appendChild(d);
+    });
+}
+
+/* ─── RULERS (lightweight) ─── */
+function renderRulers() {} // optional; keep for API compat
+
+/* ─── ZOOM ─── */
+function updateZoom(level) {
+    ZoomLevel = Math.max(0.3, Math.min(2.5, parseFloat(level) || 1));
+    ZoomLevel = Math.round(ZoomLevel * 100) / 100;
+    var isFF = navigator.userAgent.toLowerCase().includes('firefox');
+    var page = document.getElementById('docPage') || editor;
+    if (isFF) {
+        page.style.zoom = '';
+        page.style.transform = 'scale(' + ZoomLevel + ')';
+        page.style.transformOrigin = 'top center';
+        page.style.marginBottom = ((ZoomLevel - 1) * (document.body.classList.contains('landscape-mode') ? 794 : 1123)) + 'px';
+    } else {
+        page.style.zoom = ZoomLevel;
+        page.style.transform = '';
+        page.style.marginBottom = '';
+    }
+    var pct = Math.round(ZoomLevel * 100) + '%';
+    document.getElementById('zoomDisplay').textContent = pct;
+    document.getElementById('zoomLabel').textContent = pct;
+    var sl = document.getElementById('zoomSlider');
+    if (sl) sl.value = Math.round(ZoomLevel * 100);
+}
+
+function autoFitZoom() {
+    var ca = document.getElementById('canvasArea');
+    if (!ca || !docWrapper.classList.contains('visible')) return;
+    var isLand = document.body.classList.contains('landscape-mode');
+    var pageW = isLand ? 1122 : 794;
+
+    // Reset zoom first so we measure correctly
+    var page = document.getElementById('docPage') || editor;
+    page.style.zoom = 1; page.style.transform = '';
+
+    var sideW = 0;
+    var side = document.getElementById('sidebar');
+    if (side && !side.classList.contains('collapsed')) sideW = side.offsetWidth;
+
+    var avail = (window.innerWidth - sideW) - 80;
+    if (avail <= 0) return;
+
+    // On landscape, fit to available width; on portrait, cap at 1.0
+    var fit = avail / pageW;
+    var cap = isLand ? Math.min(fit, 0.95) : Math.min(fit, 1.0);
+    updateZoom(cap);
+
+    // Scroll canvas to top-left so wide landscape pages start correctly
+    if (isLand) { ca.scrollLeft = 0; ca.scrollTop = 0; }
+}
+
+/* ─── ORIENTATION ─── */
+function toggleOrientation(val) {
+    var isLand = val === 'landscape';
+    document.body.classList.toggle('landscape-mode', isLand);
+    var page = document.getElementById('docPage') || editor;
+    page.style.width = page.style.minHeight = '';
+    page.style.zoom = ''; page.style.transform = ''; page.style.marginBottom = '';
+
+    document.getElementById('btnPortrait').classList.toggle('active', !isLand);
+    document.getElementById('btnLandscape').classList.toggle('active', isLand);
+
+    var badge = document.getElementById('orientBadge');
+    badge.textContent = isLand ? '↔ Landscape' : '↕ Portrait';
+    badge.className = 'orient-badge ' + (isLand ? 'orient-landscape' : 'orient-portrait');
+
+    var ca = document.getElementById('canvasArea');
+    setTimeout(function() {
+        autoFitZoom();
+        paginateDocument();
+        if (ca) { ca.scrollLeft = 0; ca.scrollTop = 0; }
+    }, 120);
+}
+
+/* ─── ORIENTATION DETECT ─── */
+async function detectDocxOrientation(arrayBuffer) {
+    try {
+        if (!window.JSZip) return 'portrait';
+        var zip = await JSZip.loadAsync(arrayBuffer);
+        var settFile = zip.file('word/settings.xml');
+        if (settFile) { var sx = await settFile.async('string'); if (sx.includes('landscape')) return 'landscape'; }
+        var file = zip.file('word/document.xml');
+        if (!file) return 'portrait';
+        var xml = await file.async('string');
+        
+        // Fast and reliable regex check before DOM parsing to catch landscape
+        if (/<w:sectPr[^>]*>.*?<w:pgSz[^>]*w:orient="landscape"/is.test(xml) || xml.includes('w:orient="landscape"') || xml.includes("w:orient='landscape'")) {
+            return 'landscape';
+        }
+
+        var doc = new DOMParser().parseFromString(xml, 'text/xml');
+        var nodes = doc.getElementsByTagNameNS('*','pgSz');
+        if (!nodes.length) nodes = doc.getElementsByTagName('w:pgSz');
+        if (nodes.length) {
+            var last = nodes[nodes.length-1];
+            var orient = last.getAttribute('w:orient') || last.getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','orient');
+            if (orient === 'landscape') return 'landscape';
+            var w = parseInt(last.getAttribute('w:w')||'0',10);
+            var h = parseInt(last.getAttribute('w:h')||'0',10);
+            if (w > 0 && h > 0 && w > h) return 'landscape';
+        }
+    } catch(e) { console.warn('Orientation detect:', e); }
+    return 'portrait';
+}
+
+/* ─── EXTRACT HEADERS & FOOTERS ─── */
+async function extractHeadersFooters(arrayBuffer) {
+    var headers = '', footers = '';
+    try {
+        if (!window.JSZip) return {headers, footers};
+        var zip = await JSZip.loadAsync(arrayBuffer);
+        
+        var docRelsFile = zip.file('word/_rels/document.xml.rels');
+        if (!docRelsFile) return {headers, footers};
+        
+        var docRelsXml = await docRelsFile.async('string');
+        var docRels = new DOMParser().parseFromString(docRelsXml, 'text/xml');
+        
+        var rels = docRels.getElementsByTagNameNS('*', 'Relationship');
+        if(!rels.length) rels = docRels.getElementsByTagName('Relationship');
+        
+        function extractText(xmlStr) {
+            var doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+            var wts = doc.getElementsByTagNameNS('*', 't');
+            if(!wts.length) wts = doc.getElementsByTagName('w:t');
+            var ts = [];
+            for(var i=0; i<wts.length; i++) ts.push(wts[i].textContent);
+            return ts.join(' ').trim();
+        }
+
+        for(var i=0; i<rels.length; i++) {
+            var type = rels[i].getAttribute('Type') || '';
+            var target = rels[i].getAttribute('Target') || '';
+            if(!target) continue;
+            
+            // Normalize path (Word sometimes stores them as 'header1.xml' or '../word/header1.xml')
+            var targetPath = target.startsWith('/') ? target.substring(1) : target.includes('/') ? target.split('/').pop() : target;
+            var fullPath = 'word/' + targetPath;
+
+            if(type.includes('header') && !headers) {
+                var f = zip.file(fullPath);
+                if(f) {
+                    var xml = await f.async('string');
+                    headers = extractText(xml);
+                }
+            }
+            if(type.includes('footer') && !footers) {
+                var f = zip.file(fullPath);
+                if(f) {
+                    var xml = await f.async('string');
+                    footers = extractText(xml);
+                }
+            }
+        }
+    } catch(e) { 
+        console.warn('Header/Footer extraction:', e); 
+    }
+    return {headers, footers};
+}
+
+function sanitizeImportedStyles(html) {
+    var allowed = /^(color|background|background-color|font-weight|font-style|text-decoration|text-align|text-indent|vertical-align|font-size|font-family|line-height|letter-spacing|width|height|max-width|min-width|max-height|min-height|border|border-top|border-right|border-bottom|border-left|border-color|border-style|border-width|padding|padding-top|padding-right|padding-bottom|padding-left|margin|margin-top|margin-right|margin-bottom|margin-left|display|white-space|word-break|position|left|right|top|bottom|transform)$/i;
+    return html.replace(/style="([^"]*)"/g, function(m, s) {
+        var keep = s.split(';').map(function(v) { return v.trim(); }).filter(Boolean).filter(function(part) {
+            var key = part.split(':')[0];
+            return key && allowed.test(key.trim());
+        }).join('; ');
+        return keep ? 'style="' + keep + '"' : '';
+    });
+}
+
+function countStyleProperty(html, propRegex) {
+    if (!html) return 0;
+    var m = html.match(propRegex);
+    return m ? m.length : 0;
+}
+
+async function extractEmbeddedMediaImages(arrayBuffer) {
+    var html = '';
+    try {
+        if (!window.JSZip) return html;
+        var zip = await JSZip.loadAsync(arrayBuffer);
+        var files = Object.keys(zip.files).filter(function(p) {
+            return /^word\/media\/.+\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(p);
+        });
+        if (!files.length) return html;
+        for (var i = 0; i < files.length; i++) {
+            var f = zip.file(files[i]);
+            if (!f) continue;
+            var b64 = await f.async('base64');
+            var ext = files[i].split('.').pop().toLowerCase();
+            var mime = ext === 'jpg' ? 'jpeg' : ext;
+            html += '<p><img class="document-img" src="data:image/' + mime + ';base64,' + b64 + '" alt="Embedded diagram"></p>';
+        }
+    } catch (e) {
+        console.warn('Media fallback extract:', e);
+    }
+    return html;
+}
+
+function _localName(node) {
+    if (!node) return '';
+    return (node.localName || (node.tagName ? node.tagName.split(':').pop() : '') || '').toLowerCase();
+}
+
+function _childrenByName(parent, name) {
+    var out = [];
+    if (!parent || !parent.childNodes) return out;
+    name = name.toLowerCase();
+    for (var i = 0; i < parent.childNodes.length; i++) {
+        var c = parent.childNodes[i];
+        if (c.nodeType === 1 && _localName(c) === name) out.push(c);
+    }
+    return out;
+}
+
+function _firstByName(parent, name) {
+    var list = _childrenByName(parent, name);
+    return list.length ? list[0] : null;
+}
+
+function _xmlEsc(s) {
+    return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+async function buildDocxHtmlFromXml(arrayBuffer) {
+    try {
+        if (!window.JSZip) return '';
+        var zip = await JSZip.loadAsync(arrayBuffer);
+        var docFile = zip.file('word/document.xml');
+        if (!docFile) return '';
+        var docXml = await docFile.async('string');
+        var doc = new DOMParser().parseFromString(docXml, 'text/xml');
+        var body = _firstByName(doc.documentElement, 'body');
+        if (!body) return '';
+        // #region agent log
+        var spacingNodes = doc.getElementsByTagNameNS('*', 'spacing');
+        if (!spacingNodes.length) spacingNodes = doc.getElementsByTagName('w:spacing');
+        var spacingBefore = 0, spacingAfter = 0, spacingLine = 0;
+        for (var si = 0; si < spacingNodes.length; si++) {
+            var sn = spacingNodes[si];
+            if ((sn.getAttribute('w:before') || sn.getAttribute('before') || '') !== '') spacingBefore++;
+            if ((sn.getAttribute('w:after') || sn.getAttribute('after') || '') !== '') spacingAfter++;
+            if ((sn.getAttribute('w:line') || sn.getAttribute('line') || '') !== '') spacingLine++;
+        }
+        debugThemeLog('H11', 'docx spacing metadata in xml', {
+            spacingNodes: spacingNodes.length,
+            spacingBefore: spacingBefore,
+            spacingAfter: spacingAfter,
+            spacingLine: spacingLine
+        }, 'pre-fix');
+        // #endregion
+
+        var relMap = {};
+        var relFile = zip.file('word/_rels/document.xml.rels');
+        if (relFile) {
+            var relXml = await relFile.async('string');
+            var relDoc = new DOMParser().parseFromString(relXml, 'text/xml');
+            var rels = relDoc.getElementsByTagName('*');
+            for (var r = 0; r < rels.length; r++) {
+                if (_localName(rels[r]) !== 'relationship') continue;
+                var rid = rels[r].getAttribute('Id');
+                var target = rels[r].getAttribute('Target');
+                if (rid && target) relMap[rid] = target.replace(/^\/+/, '').replace(/^word\//, '');
+            }
+        }
+
+        async function imgByRid(rid) {
+            var target = relMap[rid];
+            if (!target) return '';
+            var fullPath = 'word/' + target;
+            var f = zip.file(fullPath);
+            if (!f) return '';
+            var ext = (fullPath.split('.').pop() || '').toLowerCase();
+            var supported = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg'];
+            if (supported.indexOf(ext) === -1) return '';
+            var b64 = await f.async('base64');
+            var mime = ext === 'jpg' ? 'jpeg' : ext;
+            return 'data:image/' + mime + ';base64,' + b64;
+        }
+
+        async function renderRun(run) {
+            var rpr = _firstByName(run, 'rpr');
+            var styles = [];
+            var color = rpr ? _firstByName(rpr, 'color') : null;
+            var b = rpr ? _firstByName(rpr, 'b') : null;
+            var i = rpr ? _firstByName(rpr, 'i') : null;
+            var u = rpr ? _firstByName(rpr, 'u') : null;
+            if (color) {
+                var cv = color.getAttribute('w:val') || color.getAttribute('val') || '';
+                if (cv && cv !== 'auto') styles.push('color:#' + cv);
+            }
+            if (b) styles.push('font-weight:700');
+            if (i) styles.push('font-style:italic');
+            if (u) styles.push('text-decoration:underline');
+
+            var pieces = [];
+            for (var k = 0; k < run.childNodes.length; k++) {
+                var n = run.childNodes[k];
+                if (n.nodeType !== 1) continue;
+                var ln = _localName(n);
+                if (ln === 't') pieces.push(_xmlEsc(n.textContent || ''));
+                else if (ln === 'tab') pieces.push('&emsp;');
+                else if (ln === 'br') pieces.push('<br>');
+                else if (ln === 'drawing' || ln === 'pict') {
+                    var rid = '';
+                    var blips = n.getElementsByTagName('*');
+                    for (var bi = 0; bi < blips.length; bi++) {
+                        if (_localName(blips[bi]) !== 'blip') continue;
+                        rid = blips[bi].getAttribute('r:embed') || blips[bi].getAttribute('embed') || '';
+                        if (rid) break;
+                    }
+                    if (rid) {
+                        var src = await imgByRid(rid);
+                        if (src) pieces.push('<img class="document-img" src="' + src + '" alt="Diagram">');
+                    }
+                    if (!rid) {
+                        var ts = [];
+                        for (var ti = 0; ti < blips.length; ti++) {
+                            if (_localName(blips[ti]) === 't' && (blips[ti].textContent || '').trim()) {
+                                ts.push((blips[ti].textContent || '').trim());
+                            }
+                        }
+                        if (ts.length) {
+                            pieces.push('<span style="white-space:pre-line">' + _xmlEsc(ts.join('\n')) + '</span>');
+                        }
+                    }
+                }
+            }
+            if (!pieces.length) return '';
+            if (styles.length) return '<span style="' + styles.join(';') + '">' + pieces.join('') + '</span>';
+            return pieces.join('');
+        }
+
+        async function renderParagraph(p) {
+            var parts = [];
+            var runs = _childrenByName(p, 'r');
+            for (var i = 0; i < runs.length; i++) {
+                var runHtml = await renderRun(runs[i]);
+                if (runHtml) parts.push(runHtml);
+            }
+            var pPr = _firstByName(p, 'ppr');
+            var pStyles = [];
+            var tag = 'p';
+
+            if (pPr) {
+                var pStyle = _firstByName(pPr, 'pstyle');
+                if (pStyle) {
+                    var styleVal = (pStyle.getAttribute('w:val') || pStyle.getAttribute('val') || '').toLowerCase().replace(/\s+/g, '');
+                    if (styleVal === 'heading1' || styleVal === 'title') tag = 'h1';
+                    else if (styleVal === 'heading2' || styleVal === 'subtitle') tag = 'h2';
+                    else if (styleVal === 'heading3') tag = 'h3';
+                }
+
+                var jc = _firstByName(pPr, 'jc');
+                if (jc) {
+                    var alignVal = (jc.getAttribute('w:val') || jc.getAttribute('val') || '').toLowerCase();
+                    var alignMap = { both: 'justify', distribute: 'justify', start: 'left', end: 'right' };
+                    if (alignMap[alignVal]) alignVal = alignMap[alignVal];
+                    if (/^(left|right|center|justify)$/.test(alignVal)) pStyles.push('text-align:' + alignVal);
+                }
+
+                var ind = _firstByName(pPr, 'ind');
+                if (ind) {
+                    var firstLine = parseInt(ind.getAttribute('w:firstLine') || ind.getAttribute('firstLine') || '0', 10);
+                    var left = parseInt(ind.getAttribute('w:left') || ind.getAttribute('left') || '0', 10);
+                    var right = parseInt(ind.getAttribute('w:right') || ind.getAttribute('right') || '0', 10);
+                    if (!isNaN(firstLine) && firstLine > 0) pStyles.push('text-indent:' + (firstLine / 20) + 'pt');
+                    if (!isNaN(left) && left > 0) pStyles.push('padding-left:' + (left / 20) + 'pt');
+                    if (!isNaN(right) && right > 0) pStyles.push('padding-right:' + (right / 20) + 'pt');
+                }
+
+                var pBdr = _firstByName(pPr, 'pbdr');
+                if (pBdr) {
+                    var borderBottom = _firstByName(pBdr, 'bottom');
+                    if (borderBottom) {
+                        var bColor = borderBottom.getAttribute('w:color') || borderBottom.getAttribute('color') || '9ca3af';
+                        var bSize = parseInt(borderBottom.getAttribute('w:sz') || borderBottom.getAttribute('sz') || '12', 10);
+                        var bPx = Math.max(1, Math.round(bSize / 8));
+                        pStyles.push('border-bottom:' + bPx + 'px solid #' + bColor);
+                        pStyles.push('padding-bottom:4px');
+                    }
+                }
+            }
+
+            if (!parts.length) return '<' + tag + (pStyles.length ? ' style="' + pStyles.join(';') + '"' : '') + '><br></' + tag + '>';
+            return '<' + tag + (pStyles.length ? ' style="' + pStyles.join(';') + '"' : '') + '>' + parts.join('') + '</' + tag + '>';
+        }
+
+        function parseCellStyle(tc) {
+            var tcPr = _firstByName(tc, 'tcpr');
+            if (!tcPr) return '';
+            var styles = [];
+            var shd = _firstByName(tcPr, 'shd');
+            if (shd) {
+                var fill = shd.getAttribute('w:fill') || shd.getAttribute('fill') || '';
+                if (fill && fill !== 'auto' && fill !== 'FFFFFF') styles.push('background-color:#' + fill);
+            }
+            var borders = _firstByName(tcPr, 'tcborders');
+            if (borders) {
+                var parts = ['top', 'right', 'bottom', 'left'];
+                for (var i = 0; i < parts.length; i++) {
+                    var b = _firstByName(borders, parts[i]);
+                    if (!b) continue;
+                    var col = b.getAttribute('w:color') || b.getAttribute('color') || '999999';
+                    var sz = parseInt(b.getAttribute('w:sz') || b.getAttribute('sz') || '8', 10);
+                    var px = Math.max(1, Math.round(sz / 8));
+                    styles.push('border-' + parts[i] + ':' + px + 'px solid #' + col);
+                }
+            }
+            return styles.join(';');
+        }
+
+        async function renderTable(tbl) {
+            var rows = _childrenByName(tbl, 'tr');
+            if (!rows.length) return '<table></table>';
+
+            // Pre-scan all rows to gather cell metadata (colspan, vmerge)
+            var cellGrid = [];
+            for (var r = 0; r < rows.length; r++) {
+                var cells = _childrenByName(rows[r], 'tc');
+                cellGrid[r] = [];
+                for (var c = 0; c < cells.length; c++) {
+                    var tcPr = _firstByName(cells[c], 'tcpr');
+                    var gs = tcPr ? _firstByName(tcPr, 'gridspan') : null;
+                    var span = gs ? parseInt(gs.getAttribute('w:val') || gs.getAttribute('val') || '1', 10) : 1;
+                    var vm = tcPr ? _firstByName(tcPr, 'vmerge') : null;
+                    var isRestart = vm && (vm.getAttribute('w:val') === 'restart' || vm.getAttribute('val') === 'restart');
+                    var isContinue = vm && !isRestart;
+                    cellGrid[r].push({
+                        cell: cells[c],
+                        colspan: span,
+                        isRestart: isRestart,
+                        isContinue: isContinue,
+                        rowspan: 1,
+                        cellIndex: c
+                    });
+                }
+            }
+
+            // Compute rowspan for restart cells by counting continuation cells below
+            for (var r = 0; r < cellGrid.length; r++) {
+                for (var c = 0; c < cellGrid[r].length; c++) {
+                    if (!cellGrid[r][c].isRestart) continue;
+                    var ci = cellGrid[r][c].cellIndex;
+                    var rs = 1;
+                    for (var nr = r + 1; nr < cellGrid.length; nr++) {
+                        if (ci < cellGrid[nr].length && cellGrid[nr][ci].isContinue) {
+                            rs++;
+                        } else { break; }
+                    }
+                    cellGrid[r][c].rowspan = rs;
+                }
+            }
+
+            // Render HTML
+            var html = '<table>';
+            for (var r = 0; r < cellGrid.length; r++) {
+                html += '<tr>';
+                for (var c = 0; c < cellGrid[r].length; c++) {
+                    var info = cellGrid[r][c];
+                    if (info.isContinue) continue; // Skip vertically merged continuation cells
+
+                    var cellHtml = '';
+                    var ps = _childrenByName(info.cell, 'p');
+                    for (var i = 0; i < ps.length; i++) cellHtml += await renderParagraph(ps[i]);
+                    var style = parseCellStyle(info.cell);
+
+                    var attrs = '';
+                    if (info.colspan > 1) attrs += ' colspan="' + info.colspan + '"';
+                    if (info.rowspan > 1) attrs += ' rowspan="' + info.rowspan + '"';
+                    if (style) attrs += ' style="' + style + '"';
+
+                    html += '<td' + attrs + '>' + (cellHtml || '<p><br></p>') + '</td>';
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            return html;
+        }
+
+        var out = '';
+        for (var i = 0; i < body.childNodes.length; i++) {
+            var node = body.childNodes[i];
+            if (node.nodeType !== 1) continue;
+            var ln = _localName(node);
+            if (ln === 'p') out += await renderParagraph(node);
+            else if (ln === 'tbl') out += await renderTable(node);
+        }
+        return out;
+    } catch (e) {
+        console.warn('XML fallback render:', e);
+        return '';
+    }
+}
+
+function shouldUseXmlFallback(mammothHtml, xmlHtml) {
+    if (!xmlHtml) return false;
+    var mammothHasColor = /color\s*:/.test(mammothHtml);
+    var xmlHasColor = /color\s*:/.test(xmlHtml);
+    var mammothBg = (mammothHtml.match(/background-color\s*:/gi) || []).length;
+    var xmlBg = (xmlHtml.match(/background-color\s*:/gi) || []).length;
+    var mammothImg = (mammothHtml.match(/<img[\s>]/gi) || []).length;
+    var xmlImg = (xmlHtml.match(/<img[\s>]/gi) || []).length;
+    if (!mammothHasColor && xmlHasColor) return true;
+    if (xmlBg > mammothBg) return true;
+    if (xmlImg > mammothImg) return true;
+    return false;
+}
+
+/* ─── LOAD FILE ─── */
+dropArea.onclick = function() { fileInput.click(); };
+dropArea.ondragover = function(e) { e.preventDefault(); dropArea.classList.add('drag-over'); };
+dropArea.ondragleave = function() { dropArea.classList.remove('drag-over'); };
+dropArea.ondrop = function(e) { e.preventDefault(); dropArea.classList.remove('drag-over'); loadFile(e.dataTransfer.files[0]); };
+fileInput.onchange = function(e) { loadFile(e.target.files[0]); };
+
+async function loadFile(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.docx')) { showToast('Only .docx files supported', 'error'); return; }
+    if (!window.mammoth) { showToast('Mammoth library missing. Refresh.', 'error'); return; }
+    showToast('Loading document…', 'info');
+
+    var reader = new FileReader();
+    reader.onerror = function() { showToast('File read error', 'error'); };
+    reader.onload = async function(ev) {
+        var ab = ev.target.result;
+        try {
+            if (isAutoOrient) { toggleOrientation(await detectDocxOrientation(ab)); }
+
+            // Extract headers and footers
+            var hf = await extractHeadersFooters(ab);
+            document.getElementById('docHeader').textContent = hf.headers;
+            document.getElementById('docFooter').textContent = hf.footers;
+
+            var result = await mammoth.convertToHtml({
+                arrayBuffer: ab,
+                ignoreEmptyParagraphs: false,
+                styleMap: [
+                    "p[style-name='Heading 1'] => h1:fresh",
+                    "p[style-name='Heading 2'] => h2:fresh",
+                    "p[style-name='Heading 3'] => h3:fresh",
+                    "p[style-name='Title'] => h1.title:fresh",
+                    "p[style-name='Subtitle'] => h2.subtitle:fresh",
+                    "p => p:fresh","table => table:fresh","tr => tr:fresh","td => td:fresh","th => th:fresh",
+                    "r[style-name='Strong'] => strong","r[style-name='Emphasis'] => em"
+                ],
+                convertImage: mammoth.images.imgElement(function(image) {
+                    return image.read('base64').then(function(d) { return { src: 'data:'+image.contentType+';base64,'+d }; });
+                })
+            });
+
+            var html = result.value;
+            // #region agent log
+            debugThemeLog('H7', 'mammoth html style signals before sanitize', {
+                htmlLength: html.length,
+                fontFamily: countStyleProperty(html, /font-family\s*:/gi),
+                fontSize: countStyleProperty(html, /font-size\s*:/gi),
+                textAlign: countStyleProperty(html, /text-align\s*:/gi),
+                textIndent: countStyleProperty(html, /text-indent\s*:/gi),
+                position: countStyleProperty(html, /position\s*:/gi),
+                left: countStyleProperty(html, /left\s*:/gi),
+                transform: countStyleProperty(html, /transform\s*:/gi)
+            }, 'pre-fix');
+            // #endregion
+
+            // Preserve original text/table colors and diagram formatting safely.
+            html = sanitizeImportedStyles(html);
+            // #region agent log
+            debugThemeLog('H8', 'mammoth html style signals after sanitize', {
+                htmlLength: html.length,
+                fontFamily: countStyleProperty(html, /font-family\s*:/gi),
+                fontSize: countStyleProperty(html, /font-size\s*:/gi),
+                textAlign: countStyleProperty(html, /text-align\s*:/gi),
+                textIndent: countStyleProperty(html, /text-indent\s*:/gi),
+                position: countStyleProperty(html, /position\s*:/gi),
+                left: countStyleProperty(html, /left\s*:/gi),
+                transform: countStyleProperty(html, /transform\s*:/gi)
+            }, 'pre-fix');
+            // #endregion
+
+            // Make images draggable
+            html = html.replace(/<img/g, '<img class="document-img"');
+
+            // Some DOCX diagrams are stored as media images; append if Mammoth misses them.
+            if (!/<img[\s>]/i.test(html)) {
+                html += await extractEmbeddedMediaImages(ab);
+            }
+
+            // Strong fallback for DOCX files where Mammoth drops colors/diagram drawings.
+            var xmlHtml = await buildDocxHtmlFromXml(ab);
+            var useXmlFallback = shouldUseXmlFallback(html, xmlHtml);
+            // #region agent log
+            debugThemeLog('H9', 'fallback decision and style richness', {
+                useXmlFallback: useXmlFallback,
+                mammothLength: html.length,
+                xmlLength: xmlHtml.length,
+                mammothImg: countStyleProperty(html, /<img[\s>]/gi),
+                xmlImg: countStyleProperty(xmlHtml, /<img[\s>]/gi),
+                mammothFontFamily: countStyleProperty(html, /font-family\s*:/gi),
+                xmlFontFamily: countStyleProperty(xmlHtml, /font-family\s*:/gi),
+                mammothTextAlign: countStyleProperty(html, /text-align\s*:/gi),
+                xmlTextAlign: countStyleProperty(xmlHtml, /text-align\s*:/gi)
+            }, 'pre-fix');
+            // #endregion
+            if (useXmlFallback) {
+                html = sanitizeImportedStyles(xmlHtml);
+            }
+            // #region agent log
+            debugThemeLog('H10', 'final html before editor inject', {
+                finalLength: html.length,
+                finalFontFamily: countStyleProperty(html, /font-family\s*:/gi),
+                finalFontSize: countStyleProperty(html, /font-size\s*:/gi),
+                finalTextAlign: countStyleProperty(html, /text-align\s*:/gi),
+                finalTextIndent: countStyleProperty(html, /text-indent\s*:/gi),
+                finalMarginTop: countStyleProperty(html, /margin-top\s*:/gi),
+                finalMarginBottom: countStyleProperty(html, /margin-bottom\s*:/gi),
+                finalLineHeight: countStyleProperty(html, /line-height\s*:/gi),
+                finalPosition: countStyleProperty(html, /position\s*:/gi),
+                finalTransform: countStyleProperty(html, /transform\s*:/gi),
+                hasTable: /<table[\s>]/i.test(html),
+                hasHeading: /<h[1-6][\s>]/i.test(html)
+            }, 'pre-fix');
+            // #endregion
+
+            editor.innerHTML = html;
+            // #region agent log
+            requestAnimationFrame(function () {
+                var tables = editor.querySelectorAll('table');
+                var t0 = tables[0];
+                debugLandscapeTableLog('L3', 'post-inject table DOM', {
+                    isLandscape: document.body.classList.contains('landscape-mode'),
+                    tableCount: tables.length,
+                    firstTableTextLen: t0 ? t0.innerText.length : 0,
+                    firstTableHTMLLen: t0 ? t0.innerHTML.length : 0,
+                    editorInnerTextLen: editor.innerText.length
+                }, 'pre-fix');
+            });
+            // #endregion
+            // Wrap wide tables in a horizontal-scroll container
+            setTimeout(wrapWideTables, 320);
+            showEditorUI();
+            document.getElementById('docTitle').value = file.name.replace('.docx','');
+            undoStack = [editor.innerHTML]; redoStack = [];
+            checkWordCount(); updateNavPane();
+            paginateDocument();
+            fileInput.value = '';
+            showToast('Document loaded', 'success');
+            setTimeout(autoFitZoom, 200);
+        } catch(err) {
+            showToast('Error: ' + err.message, 'error');
+            console.error(err);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+/* ─── CREATE NEW ─── */
+document.getElementById('createNewDocBtn').onclick = createNewDoc;
+
+function createNewDoc() {
+    if (editor.innerText.trim().length > 0 && !confirm('Start new document? Unsaved changes will be lost.')) return;
+    editor.innerHTML = '';
+    document.getElementById('docHeader').innerHTML = '';
+    document.getElementById('docFooter').innerHTML = '';
+    toggleOrientation('portrait');
+    showEditorUI();
+    editor.focus();
+    undoStack = []; redoStack = [];
+    checkWordCount();
+    paginateDocument();
+    setTimeout(autoFitZoom, 80);
+}
+
+/* ─── COMMANDS ─── */
+function cmd(c) {
+    restoreEditorSelectionForRibbon();
+    // #region agent log
+    dbgSnapshotRibbonStyle('cmd:' + c);
+    // #endregion
+    document.execCommand(c, false, null); editor.focus();
+}
+
+function changeFontFamily(f) {
+    if (!f) return;
+    restoreEditorSelectionForRibbon();
+    // #region agent log
+    dbgSnapshotRibbonStyle('fontName');
+    // #endregion
+    document.execCommand('fontName', false, f); editor.focus();
+}
+
+function changeFontSize(s) {
+    var map = {'12px':'1','14px':'2','16px':'3','18px':'4','20px':'5','24px':'6','32px':'7'};
+    restoreEditorSelectionForRibbon();
+    // #region agent log
+    dbgSnapshotRibbonStyle('fontSize');
+    // #endregion
+    document.execCommand('fontSize', false, map[s]||'3'); editor.focus();
+}
+
+function changeLineSpacing(v) {
+    editor.style.lineHeight = v;
+    paginateDocument();
+    showToast('Line spacing: ' + v, 'success');
+}
+
+function changeFontColor(c) {
+    var restored = restoreEditorSelectionForRibbon();
+    // #region agent log
+    dbgSnapshotRibbonStyle('foreColor');
+    // #endregion
+    var sel = window.getSelection();
+    var collapsed = !sel.rangeCount || sel.getRangeAt(0).collapsed;
+    var attemptedTableInline = !!(ribbonSelectionAnchoredInTableCell(sel) && !collapsed);
+    var applied = false;
+    if (attemptedTableInline) applied = applyRibbonInlineStyle('color', c);
+    if (!applied) applied = document.execCommand('foreColor', false, c);
+    if (!applied && !collapsed) applied = applyRibbonInlineStyle('color', c);
+    document.getElementById('textColorSwatch').style.background = c;
+    editor.focus();
+    captureEditorSelectionForRibbon();
+    // #region agent log
+    debugTableSelectionLog('TS-verify', 'foreColor result', { restored: restored, collapsed: collapsed, attemptedTableInline: attemptedTableInline, appliedOk: !!applied }, 'post-fix');
+    // #endregion
+}
+function changeBackgroundColor(c) {
+    var restored = restoreEditorSelectionForRibbon();
+    // #region agent log
+    dbgSnapshotRibbonStyle('backColor');
+    // #endregion
+    var sel = window.getSelection();
+    var collapsed = !sel.rangeCount || sel.getRangeAt(0).collapsed;
+    var attemptedTableInline = !!(ribbonSelectionAnchoredInTableCell(sel) && !collapsed);
+    var applied = false;
+    if (attemptedTableInline) applied = applyRibbonInlineStyle('backgroundColor', c);
+    if (!applied) applied = document.execCommand('backColor', false, c);
+    if (!applied && !collapsed) applied = applyRibbonInlineStyle('backgroundColor', c);
+    document.getElementById('bgColorSwatch').style.background = c;
+    editor.focus();
+    captureEditorSelectionForRibbon();
+    // #region agent log
+    debugTableSelectionLog('TS-verify', 'backColor result', { restored: restored, collapsed: collapsed, attemptedTableInline: attemptedTableInline, appliedOk: !!applied }, 'post-fix');
+    // #endregion
+}
+function insertLink() { var u = prompt('URL:', 'https://'); if (u) { document.execCommand('createLink', false, u); editor.focus(); } }
+function insertHorizontalRule() { document.execCommand('insertHorizontalRule', false, null); editor.focus(); }
+function insertPageBreak() {
+    document.execCommand('insertHTML', false, '<hr data-page-break="manual">');
+    paginateDocument();
+}
+
+function applyStyle(tag) {
+    restoreEditorSelectionForRibbon();
+    var sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    // #region agent log
+    dbgSnapshotRibbonStyle('formatBlock:' + tag);
+    // #endregion
+    document.execCommand('formatBlock', false, '<'+tag+'>');
+    editor.focus(); updateNavPane();
+}
+
+function changeMargins(v) {
+    editor.style.paddingLeft = v; editor.style.paddingRight = v;
+    paginateDocument();
+    showToast('Margins updated', 'success');
+}
+
+function changePageSize(s) {
+    var page = document.getElementById('docPage') || editor;
+    var w,h; var isLand = document.body.classList.contains('landscape-mode');
+    if(s==='A4'){w=794;h=1123;} else if(s==='Letter'){w=816;h=1056;} else if(s==='A3'){w=1123;h=1587;}
+    page.style.width = (isLand?h:w)+'px'; page.style.minHeight = (isLand?w:h)+'px';
+    autoFitZoom();
+    paginateDocument();
+    showToast('Page size: '+s,'success');
+}
+
+/* ─── WIDE TABLE SHRINK-TO-FIT ─── */
+function wrapWideTables() {
+    if (!editor) return;
+    // #region agent log
+    debugLandscapeTableLog('L2', 'wrapWideTables entry timing', { performanceNowMs: Math.round(performance.now()) }, 'pre-fix');
+    // #endregion
+
+    // Remove any old scroll wrappers (cleanup from previous approach)
+    editor.querySelectorAll('.table-scroll-wrap').forEach(function(wrap) {
+        var table = wrap.querySelector('table');
+        if (table) wrap.parentNode.insertBefore(table, wrap);
+        wrap.parentNode.removeChild(wrap);
+    });
+
+    // Cleanup old injected styles to measure natural unscaled width
+    document.head.querySelectorAll('style[data-tw]').forEach(function(s) { s.remove(); });
+    editor.querySelectorAll('table[data-tw]').forEach(function(t) { t.removeAttribute('data-tw'); });
+
+    // Use absolute A4 dimensions minus padding, because the flex container can stretch
+    var isLand = document.body.classList.contains('landscape-mode');
+    var containerWidth = isLand ? 962 : 602;
+    var scaledCount = 0;
+    var tableMetrics = [];
+
+    editor.querySelectorAll('table').forEach(function(tbl) {
+        // Reset any previous inline overrides
+        tbl.style.width = '100%';
+        tbl.style.tableLayout = 'auto';
+
+        // IMPORTANT: Clear any inline widths that prevent auto-layout from shrinking columns
+        tbl.querySelectorAll('th, td, p, div, span').forEach(function(el) {
+            el.style.width = '';
+            el.style.minWidth = '';
+            el.style.maxWidth = '';
+        });
+
+        // Measure actual table width. Since width is 100%, if scrollWidth > clientWidth of container,
+        // it means the table's unbreakable contents forced it to overflow.
+        var actualWidth = tbl.scrollWidth;
+
+        if (actualWidth > containerWidth) {
+            scaledCount++;
+            // Proportionally shrink font size so content fits
+            // Base font is 12.5px; scale down but never below 5px to ensure it can fit
+            var scale = containerWidth / actualWidth;
+            var newSize = Math.max(5, Math.round(12.5 * scale * 10) / 10);
+            var pad = Math.max(1, Math.round(6 * scale));
+
+            var style = document.createElement('style');
+            var uid = 'tw' + Math.random().toString(36).slice(2, 7);
+            tbl.setAttribute('data-tw', uid);
+            style.setAttribute('data-tw', uid);
+            
+            // Use !important to override inline DOCX styles on inner elements (p, span, etc)
+            style.textContent =
+                '[data-tw="' + uid + '"] th, [data-tw="' + uid + '"] td { ' +
+                'padding: ' + pad + 'px !important; ' +
+                '} ' +
+                '[data-tw="' + uid + '"], [data-tw="' + uid + '"] * { ' +
+                'font-size: ' + newSize + 'px !important; ' +
+                '}';
+            document.head.appendChild(style);
+            if (tableMetrics.length < 5) {
+                tableMetrics.push({ scrollW: actualWidth, scaledTo: newSize, scaleRatio: Math.round(scale * 1000) / 1000 });
+            }
+        } else if (tableMetrics.length < 5) {
+            tableMetrics.push({ scrollW: actualWidth, scaledTo: null, fits: true });
+        }
+    });
+
+    // #region agent log
+    var ca = document.getElementById('canvasArea');
+    var dp = document.getElementById('docPage');
+    debugLandscapeTableLog('L1', 'wrapWideTables layout', {
+        isLandscape: isLand,
+        containerWidthHardcoded: containerWidth,
+        editorClientW: editor.clientWidth,
+        docPageClientW: dp ? dp.clientWidth : null,
+        docPageScrollW: dp ? dp.scrollWidth : null,
+        canvasClientW: ca ? ca.clientWidth : null,
+        canvasScrollW: ca ? ca.scrollWidth : null,
+        canvasOverflowX: ca ? ca.scrollWidth > ca.clientWidth : null,
+        docPageOverflowX: dp ? dp.scrollWidth > dp.clientWidth : null,
+        zoomLevel: typeof ZoomLevel !== 'undefined' ? ZoomLevel : null,
+        scaledTableCount: scaledCount,
+        tableMetrics: tableMetrics
+    }, 'pre-fix');
+    debugLandscapeTableLog('L4', 'overflow flags', { canvasOverflowX: ca ? ca.scrollWidth > ca.clientWidth : null, docPageOverflowX: dp ? dp.scrollWidth > dp.clientWidth : null, canvasSW: ca ? ca.scrollWidth : null, canvasCW: ca ? ca.clientWidth : null }, 'pre-fix');
+    debugLandscapeTableLog('L5', 'shrink-to-fit summary', { scaledCount: scaledCount, totalTables: editor.querySelectorAll('table').length, sampleScaledFonts: tableMetrics.filter(function (m) { return m.scaledTo != null; }).map(function (m) { return m.scaledTo; }) }, 'pre-fix');
+    // #endregion
+}
+
+/* ─── TABLE ─── */
+function insertTable() {
+    var r = parseInt(prompt('Rows:','3'),10)||3, c = parseInt(prompt('Columns:','3'),10)||3;
+    var html = "<table style='width:100%;border-collapse:collapse;margin:12px 0;'>";
+    for(var i=0;i<r;i++){html+='<tr>';for(var j=0;j<c;j++)html+="<td style='border:1px solid #ddd;padding:8px;'>&nbsp;</td>";html+='</tr>';}
+    html += '</table><p>&nbsp;</p>';
+    document.execCommand('insertHTML', false, html); editor.focus();
+}
+
+function getActiveTable() {
+    var n = window.getSelection().anchorNode;
+    while(n && n!==editor){if(n.tagName==='TABLE')return n;n=n.parentNode;}
+    return null;
+}
+
+function addRow() {
+    var t = getActiveTable(); if(!t){showToast('Click inside a table first','info');return;}
+    var row = t.insertRow(); var cols = t.rows[0].cells.length;
+    for(var i=0;i<cols;i++){var c=row.insertCell();c.style.cssText='border:1px solid #ddd;padding:8px;';c.innerHTML='&nbsp;';}
+    editor.focus(); showToast('Row added','success');
+}
+
+function addColumn() {
+    var t = getActiveTable(); if(!t){showToast('Click inside a table first','info');return;}
+    for(var i=0;i<t.rows.length;i++){var c=t.rows[i].insertCell();c.style.cssText='border:1px solid #ddd;padding:8px;';c.innerHTML='&nbsp;';}
+    editor.focus(); showToast('Column added','success');
+}
+
+function deleteRow() {
+    var n = window.getSelection().anchorNode;
+    while(n && n.tagName!=='TR'){n=n.parentNode;if(!n||n===editor)return;}
+    if(n)n.remove();
+}
+
+function deleteTable() { var t=getActiveTable(); if(t)t.remove(); }
+
+function changeTableCellColor(c) {
+    var n = window.getSelection().anchorNode;
+    while(n && n.tagName!=='TD' && n.tagName!=='TH'){n=n.parentNode;if(!n||n===editor)return;}
+    if(n){n.style.backgroundColor=c;showToast('Cell color applied','success');}
+}
+
+function toggleTableBorders() {
+    var t = getActiveTable(); if(!t)return;
+    var on = t.style.border==='none' || !t.style.border;
+    t.style.border = on?'1px solid #ddd':'none';
+    t.querySelectorAll('td,th').forEach(c=>c.style.border=on?'1px solid #ddd':'none');
+}
+
+function changeCase(type) {
+    var sel=window.getSelection(); if(!sel.rangeCount)return;
+    var text=sel.getRangeAt(0).toString(); if(!text)return;
+    document.execCommand('insertText',false,type==='upper'?text.toUpperCase():text.toLowerCase());
+}
+
+function insertDateTime() {
+    var now = new Date();
+    var stamp = now.toLocaleString();
+    document.execCommand('insertText', false, stamp);
+    editor.focus();
+}
+
+function generateTOC() {
+    var heads = editor.querySelectorAll('h1,h2,h3');
+    if (!heads.length) { showToast('Add headings first (H1/H2/H3)', 'info'); return; }
+    var toc = document.createElement('div');
+    toc.setAttribute('data-toc', 'true');
+    toc.style.border = '1px solid #ddd';
+    toc.style.padding = '12px 14px';
+    toc.style.margin = '10px 0 18px';
+    toc.style.borderRadius = '4px';
+    var html = "<h3 style='margin:0 0 8px'>Table of Contents</h3>";
+    heads.forEach(function(h, idx) {
+        if (!h.id) h.id = 'h-' + (idx + 1) + '-' + Date.now();
+        var indent = h.tagName === 'H1' ? 0 : (h.tagName === 'H2' ? 16 : 30);
+        html += "<div style='margin:5px 0 0 " + indent + "px'><a href='#" + h.id + "' style='text-decoration:none;color:inherit'>" + (h.textContent || 'Untitled') + "</a></div>";
+    });
+    toc.innerHTML = html;
+    editor.insertBefore(toc, editor.firstChild);
+    paginateDocument();
+    showToast('TOC inserted', 'success');
+}
+
+function insertDocumentWatermark() {
+    var text = prompt('Watermark text:', 'DRAFT');
+    if (!text) return;
+    var mark = document.createElement('div');
+    mark.style.position = 'absolute';
+    mark.style.top = '50%';
+    mark.style.left = '50%';
+    mark.style.transform = 'translate(-50%, -50%) rotate(-28deg)';
+    mark.style.fontSize = '80px';
+    mark.style.fontWeight = '700';
+    mark.style.letterSpacing = '6px';
+    mark.style.opacity = '0.08';
+    mark.style.pointerEvents = 'none';
+    mark.style.userSelect = 'none';
+    mark.style.color = '#6b5d4f';
+    mark.textContent = text.toUpperCase();
+    mark.setAttribute('data-watermark', 'true');
+    var page = document.getElementById('docPage');
+    page.querySelectorAll('[data-watermark="true"]').forEach(function(n) { n.remove(); });
+    page.appendChild(mark);
+    showToast('Watermark applied', 'success');
+}
+
+function togglePageNumbering() {
+    _showPageNumbers = !_showPageNumbers;
+    applyFooterPageNumber();
+    showToast(_showPageNumbers ? 'Page numbering on' : 'Page numbering off', 'success');
+}
+
+function applyFooterPageNumber() {
+    var footer = document.getElementById('docFooter');
+    if (!footer) return;
+    if (!_showPageNumbers) {
+        footer.querySelectorAll('[data-page-num="true"]').forEach(function(n) { n.remove(); });
+        return;
+    }
+    var total = Math.max(1, editor.querySelectorAll('hr[data-page-break]').length + 1);
+    var holder = footer.querySelector('[data-page-num="true"]');
+    if (!holder) {
+        holder = document.createElement('div');
+        holder.setAttribute('data-page-num', 'true');
+        holder.style.textAlign = 'center';
+        holder.style.fontSize = '12px';
+        holder.style.opacity = '0.85';
+        footer.appendChild(holder);
+    }
+    holder.textContent = 'Page 1 of ' + total;
+}
+
+function cleanDocumentText() {
+    var html = editor.innerHTML;
+    html = html.replace(/\u00A0/g, ' ');
+    html = html.replace(/[ \t]{2,}/g, ' ');
+    html = html.replace(/<p>\s*<\/p>/g, '<p><br></p>');
+    editor.innerHTML = html;
+    editor.querySelectorAll('*').forEach(function(el) {
+        if (el.tagName !== 'IMG' && el.tagName !== 'TABLE' && el.tagName !== 'TD' && el.tagName !== 'TH') {
+            el.style.wordBreak = 'break-word';
+        }
+    });
+    paginateDocument();
+    showToast('Document cleaned', 'success');
+}
+
+function toggleFocusMode() {
+    document.body.classList.toggle('focus-mode');
+    var on = document.body.classList.contains('focus-mode');
+    ribbon.style.display = on ? 'none' : '';
+    statusBar.style.display = on ? 'none' : '';
+    var left = document.getElementById('sidebar');
+    var right = document.getElementById('pageSidebar');
+    if (left) left.style.display = on ? 'none' : '';
+    if (right) right.style.display = on ? 'none' : '';
+    showToast(on ? 'Focus mode enabled' : 'Focus mode disabled', 'info');
+}
+
+function applyQuickTemplate(mode) {
+    if (mode === 'professional') {
+        changeFontFamily('Times New Roman');
+        changeLineSpacing('1.5');
+        editor.style.fontSize = '15px';
+        changeMargins('96px');
+    } else if (mode === 'modern') {
+        changeFontFamily('Calibri');
+        changeLineSpacing('1.5');
+        editor.style.fontSize = '16px';
+        changeMargins('72px');
+    } else {
+        changeFontFamily('Arial');
+        changeLineSpacing('1.15');
+        editor.style.fontSize = '14px';
+        changeMargins('56px');
+    }
+    paginateDocument();
+    showToast('Template applied: ' + mode, 'success');
+}
+
+function copyToClipboard() {
+    try {
+        var r=document.createRange(); r.selectNodeContents(editor);
+        window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+        document.execCommand('copy'); showToast('Copied to clipboard','success');
+    } catch(e){showToast('Copy failed','error');}
+}
+
+/* ─── FIND & REPLACE ─── */
+function showFindReplace(){document.getElementById('findReplaceModal').classList.add('visible');}
+function closeFindReplace(){document.getElementById('findReplaceModal').classList.remove('visible');}
+function findText(){var t=document.getElementById('findInput').value;if(!t)return;if(!window.find(t,false,false,true,false,true,false))showToast('Reached end of document','info');}
+function replaceText(){document.execCommand('insertText',false,document.getElementById('replaceInput').value);findText();}
+function replaceAllText(){var f=document.getElementById('findInput').value,r=document.getElementById('replaceInput').value;if(!f)return;editor.innerHTML=editor.innerHTML.split(f).join(r);showToast('All replaced','success');}
+
+/* ─── WORD COUNT ─── */
+function checkWordCount() {
+    var text = editor.innerText.trim();
+    var words = text ? text.split(/\s+/).length : 0;
+    document.getElementById('wordCount').textContent = words.toLocaleString() + ' words';
+    document.getElementById('charCount').textContent = text.length.toLocaleString() + ' chars';
+}
+
+function getNodeOuterHeight(el) {
+    if (!el || !el.getBoundingClientRect) return 0;
+    var rect = el.getBoundingClientRect();
+    var cs = window.getComputedStyle(el);
+    var mt = parseFloat(cs.marginTop) || 0;
+    var mb = parseFloat(cs.marginBottom) || 0;
+    return rect.height + mt + mb;
+}
+
+function getBodyPageCapacity() {
+    var page = document.getElementById('docPage');
+    if (!page) return 760;
+    var head = document.getElementById('docHeader');
+    var foot = document.getElementById('docFooter');
+    var avail = page.clientHeight - (head ? head.offsetHeight : 0) - (foot ? foot.offsetHeight : 0);
+    return Math.max(320, avail - 28);
+}
+
+function splitOversizedSimpleBlock(node, limit) {
+    if (!node || !node.textContent) return false;
+    if (node.children && node.children.length) return false;
+    var words = node.textContent.trim().split(/\s+/);
+    if (words.length < 30) return false;
+
+    var probe = node.cloneNode(false);
+    node.parentNode.insertBefore(probe, node);
+    var low = 10, high = words.length - 10, best = 0;
+
+    while (low <= high) {
+        var mid = Math.floor((low + high) / 2);
+        probe.textContent = words.slice(0, mid).join(' ');
+        var h = getNodeOuterHeight(probe);
+        if (h <= limit) { best = mid; low = mid + 1; }
+        else { high = mid - 1; }
+    }
+    probe.remove();
+    if (!best || best >= words.length) return false;
+
+    var first = node.cloneNode(false);
+    first.textContent = words.slice(0, best).join(' ');
+    node.textContent = words.slice(best).join(' ');
+    node.parentNode.insertBefore(first, node);
+    return true;
+}
+
+function updatePageCounter() {
+    var pc = document.getElementById('pageCount');
+    if (!pc) return;
+    var breaks = editor.querySelectorAll('hr[data-page-break]').length;
+    var total = Math.max(1, breaks + 1);
+    pc.textContent = 'Page 1 of ' + total;
+    applyFooterPageNumber();
+}
+
+function normalizeEditorBlocks() {
+    var nodes = Array.from(editor.childNodes);
+    for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.nodeType === 3 && n.textContent.trim()) {
+            var p = document.createElement('p');
+            p.textContent = n.textContent;
+            editor.replaceChild(p, n);
+        }
+    }
+}
+
+function getPageAnchors() {
+    var anchors = [{ page: 1, target: editor }];
+    var breaks = editor.querySelectorAll('hr[data-page-break]');
+    for (var i = 0; i < breaks.length; i++) {
+        anchors.push({ page: i + 2, target: breaks[i] });
+    }
+    return anchors;
+}
+
+function renderPageNavigator(activePage) {
+    var list = document.getElementById('pageList');
+    if (!list) return;
+    var anchors = getPageAnchors();
+    list.innerHTML = '';
+    anchors.forEach(function(a) {
+        var btn = document.createElement('button');
+        btn.className = 'page-item' + (a.page === activePage ? ' active' : '');
+        btn.textContent = 'Page ' + a.page;
+        btn.onclick = function() { jumpToPage(a.page); };
+        list.appendChild(btn);
+    });
+}
+
+function getCurrentPageFromScroll() {
+    var container = document.getElementById('canvasArea');
+    if (!container) return 1;
+    var anchors = getPageAnchors();
+    var pivot = container.scrollTop + 90;
+    var page = 1;
+    for (var i = 1; i < anchors.length; i++) {
+        if (anchors[i].target.offsetTop <= pivot) page = anchors[i].page;
+    }
+    return page;
+}
+
+function jumpToPage(pageNo) {
+    var anchors = getPageAnchors();
+    var m = anchors.find(function(a) { return a.page === pageNo; });
+    if (!m || !m.target) return;
+    m.target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    renderPageNavigator(pageNo);
+}
+
+function addNewPage() {
+    insertPageBreak();
+    var total = Math.max(1, editor.querySelectorAll('hr[data-page-break]').length + 1);
+    setTimeout(function() { jumpToPage(total); }, 60);
+}
+
+function paginateDocument() {
+    if (_isPaginating) return;
+    if (!docWrapper.classList.contains('visible')) return;
+    _isPaginating = true;
+    try {
+        normalizeEditorBlocks();
+        editor.querySelectorAll('hr[data-page-break="auto"]').forEach(function(n) { n.remove(); });
+
+        var limit = getBodyPageCapacity();
+        var used = 0;
+        var nodes = Array.from(editor.childNodes);
+
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            if (!node || node.nodeType !== 1) continue;
+
+            if (node.tagName === 'HR' && node.getAttribute('data-page-break') === 'manual') {
+                used = 0;
+                continue;
+            }
+
+            var h = getNodeOuterHeight(node);
+            if (!h) continue;
+
+            if (used === 0 && h > limit) {
+                if (splitOversizedSimpleBlock(node, limit)) {
+                    h = getNodeOuterHeight(node);
+                }
+            }
+
+            if (used > 0 && (used + h) > limit) {
+                var br = document.createElement('hr');
+                br.setAttribute('data-page-break', 'auto');
+                editor.insertBefore(br, node);
+                used = h;
+            } else {
+                used += h;
+            }
+        }
+    } finally {
+        _isPaginating = false;
+    }
+    updatePageCounter();
+    renderPageNavigator(getCurrentPageFromScroll());
+}
+
+/* ─── UNDO/REDO ─── */
+editor.addEventListener('input', function() {
+    if (_isPaginating) return;
+    undoStack.push(editor.innerHTML);
+    if(undoStack.length>50) undoStack.shift();
+    redoStack = []; checkWordCount(); updateNavPane(); paginateDocument();
+    document.getElementById('saveStatus').textContent = 'Unsaved';
+});
+
+function undo(){
+    if(undoStack.length>1){
+        redoStack.push(undoStack.pop());
+        editor.innerHTML=undoStack[undoStack.length-1];
+        setTimeout(wrapWideTables, 80);
+    }
+}
+function redo(){
+    if(redoStack.length){
+        var v=redoStack.pop();
+        undoStack.push(v);
+        editor.innerHTML=v;
+        setTimeout(wrapWideTables, 80);
+    }
+}
+
+/* ─── SELECTION SYNC ─── */
+function syncState() {
+    ['Bold','Italic','Underline'].forEach(n=>{
+        var b=document.getElementById('btn'+n); if(b) b.classList.toggle('active',document.queryCommandState(n.toLowerCase()));
+    });
+    var bs=document.getElementById('btnStrike'); if(bs) bs.classList.toggle('active',document.queryCommandState('strikethrough'));
+    ['Left','Center','Right','Justify'].forEach(n=>{
+        var b=document.getElementById('btn'+n); if(b) b.classList.toggle('active',document.queryCommandState('justify'+n));
+    });
+    checkWordCount(); updatePageCounter(); renderPageNavigator(getCurrentPageFromScroll());
+}
+editor.addEventListener('click', syncState);
+editor.addEventListener('keyup', syncState);
+
+/* ─── IMAGE INSERT ─── */
+document.getElementById('imgInput').onchange = function(e) {
+    var f = e.target.files[0]; if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+        var img = document.createElement('img');
+        img.src = ev.target.result;
+        img.className = 'document-img';
+        editor.appendChild(img);
+        editor.appendChild(document.createElement('p'));
+        editor.dispatchEvent(new Event('input'));
+    };
+    reader.readAsDataURL(f); e.target.value='';
+};
+
+/* ─── INTERACTIVE IMAGES ─── */
+var activeImg = null;
+editor.addEventListener('click', function(e) {
+    if(e.target.tagName === 'IMG') {
+        selectImage(e.target);
+    } else if(activeImg) {
+        deselectImage();
+    }
+});
+
+function selectImage(img) {
+    deselectImage();
+    activeImg = img;
+    img.classList.add('selected-img');
+    
+    var overlay = document.createElement('div');
+    overlay.className = 'img-overlay';
+    overlay.contentEditable = 'false';
+    document.body.appendChild(overlay);
+    
+    var resizer = document.createElement('div');
+    resizer.className = 'img-resizer';
+    overlay.appendChild(resizer);
+    
+    var tb = document.createElement('div');
+    tb.className = 'img-toolbar';
+    tb.innerHTML = '<button onclick="alignImage(\'left\')" title="Float Left"><i class="fas fa-align-left"></i></button>' +
+                   '<button onclick="alignImage(\'center\')" title="Center"><i class="fas fa-align-center"></i></button>' +
+                   '<button onclick="alignImage(\'right\')" title="Float Right"><i class="fas fa-align-right"></i></button>' +
+                   '<button onclick="alignImage(\'inline\')" title="Inline"><i class="fas fa-text-height"></i></button>' +
+                   '<button onclick="deleteImage()" style="color:#ef4444;"><i class="fas fa-trash"></i></button>';
+    overlay.appendChild(tb);
+
+    resizer.onmousedown = function(e) {
+        e.preventDefault();
+        var startX = e.clientX;
+        var startW = img.offsetWidth;
+        
+        function onMouseMove(me) {
+            var zoom = window.ZoomLevel || 1;
+            var newW = startW + ((me.clientX - startX) / zoom);
+            if(newW > 50) {
+                img.style.width = newW + 'px';
+                img.style.height = 'auto';
+                updateOverlayPosition();
+            }
+        }
+        function onMouseUp() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            editor.dispatchEvent(new Event('input'));
+        }
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    };
+    
+    updateOverlayPosition();
+    editor.addEventListener('scroll', updateOverlayPosition);
+    window.addEventListener('resize', updateOverlayPosition);
+    document.getElementById('docWrapper').addEventListener('scroll', updateOverlayPosition);
+}
+
+function updateOverlayPosition() {
+    if(!activeImg) return;
+    var overlay = document.querySelector('.img-overlay');
+    if(!overlay) return;
+    var rect = activeImg.getBoundingClientRect();
+    overlay.style.top = (rect.top + window.scrollY) + 'px';
+    overlay.style.left = (rect.left + window.scrollX) + 'px';
+    overlay.style.width = rect.width + 'px';
+    overlay.style.height = rect.height + 'px';
+}
+
+function deselectImage() {
+    if(activeImg) {
+        activeImg.classList.remove('selected-img');
+        activeImg = null;
+    }
+    var overlay = document.querySelector('.img-overlay');
+    if(overlay) overlay.remove();
+    editor.removeEventListener('scroll', updateOverlayPosition);
+    window.removeEventListener('resize', updateOverlayPosition);
+    var dw = document.getElementById('docWrapper');
+    if(dw) dw.removeEventListener('scroll', updateOverlayPosition);
+}
+
+function alignImage(align) {
+    if(!activeImg) return;
+    if(align === 'left') {
+        activeImg.style.display = 'block';
+        activeImg.style.float = 'left';
+        activeImg.style.margin = '0 15px 15px 0';
+    } else if(align === 'right') {
+        activeImg.style.display = 'block';
+        activeImg.style.float = 'right';
+        activeImg.style.margin = '0 0 15px 15px';
+    } else if(align === 'center') {
+        activeImg.style.display = 'block';
+        activeImg.style.float = 'none';
+        activeImg.style.margin = '15px auto';
+    } else {
+        activeImg.style.display = 'inline-block';
+        activeImg.style.float = 'none';
+        activeImg.style.margin = '5px';
+    }
+    updateOverlayPosition();
+    editor.dispatchEvent(new Event('input'));
+}
+
+function deleteImage() {
+    if(activeImg) {
+        activeImg.remove();
+        deselectImage();
+        editor.dispatchEvent(new Event('input'));
+    }
+}
+
+/* ─── AUTOSAVE ─── */
+setInterval(function() {
+    if(!editor.innerText.trim()) return;
+    try {
+        localStorage.setItem('ceraview_autosave', editor.innerHTML);
+        document.getElementById('saveStatus').textContent = 'Auto-saved';
+        setTimeout(()=>document.getElementById('saveStatus').textContent='Ready', 2000);
+    } catch(ex) {}
+}, 15000);
+
+window.addEventListener('resize', function() {
+    paginateDocument();
+});
+
+document.getElementById('canvasArea').addEventListener('scroll', function() {
+    renderPageNavigator(getCurrentPageFromScroll());
+});
+
+/* ─── SAVE FILE ─── */
+async function getImageArrayBuffer(src) {
+    if(src.startsWith('data:')){var b64=src.split(',')[1],bin=atob(b64),buf=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return buf.buffer;}
+    return fetch(src).then(r=>r.arrayBuffer());
+}
+
+async function parseInline(el, styles) {
+    styles = styles||{}; var runs=[];
+    for(var child of el.childNodes){
+        if(child.nodeType===3){if(child.textContent)runs.push(new docx.TextRun(Object.assign({text:child.textContent},styles)));}
+        else if(child.nodeType===1){
+            var tag=child.tagName.toLowerCase();
+            if(tag==='img'){try{var buf=await getImageArrayBuffer(child.src);runs.push(new docx.ImageRun({data:buf,transformation:{width:child.offsetWidth||300,height:child.offsetHeight||200}}));}catch(e){}}
+            else{var s=Object.assign({},styles);if(tag==='b'||tag==='strong')s.bold=true;if(tag==='i'||tag==='em')s.italics=true;if(tag==='u')s.underline={type:'single'};if(tag==='s'||tag==='del')s.strike=true;var sub=await parseInline(child,s);sub.forEach(r=>runs.push(r));}
+        }
+    }
+    return runs;
+}
+
+async function saveFile() {
+    if(typeof docx==='undefined'){showToast('docx library missing','error');return;}
+    showToast('Preparing document…','info');
+    var paragraphs=[], isLand=document.body.classList.contains('landscape-mode');
+
+    for(var child of editor.childNodes){
+        if(child.nodeType===3&&child.textContent.trim()){paragraphs.push(new docx.Paragraph({children:[new docx.TextRun({text:child.textContent})]}));continue;}
+        if(child.nodeType!==1) continue;
+        var tag=child.tagName.toLowerCase();
+        if(['p','div','h1','h2','h3','h4','h5','h6'].includes(tag)){
+            if(child.querySelector&&child.querySelector('img')&&(child.className||'').includes('img-container')){
+                var img2=child.querySelector('img');
+                try{var buf2=await getImageArrayBuffer(img2.src);paragraphs.push(new docx.Paragraph({children:[new docx.ImageRun({data:buf2,transformation:{width:img2.offsetWidth||300,height:img2.offsetHeight||200}})]}));}catch(e){}
+            } else {
+                var hL=tag.startsWith('h')&&docx.HeadingLevel?docx.HeadingLevel['HEADING_'+tag[1]]:undefined;
+                var runs2=await parseInline(child);
+                paragraphs.push(new docx.Paragraph({children:runs2,heading:hL}));
+            }
+        } else if(tag==='ul'||tag==='ol'){
+            for(var li of child.querySelectorAll('li')){var lr=await parseInline(li);paragraphs.push(new docx.Paragraph({children:lr,bullet:{level:0}}));}
+        } else if(tag==='table'){
+            var rows2=[];
+            for(var tr of child.querySelectorAll('tr')){var cells=[];for(var td of tr.querySelectorAll('td,th')){var cr=await parseInline(td);cells.push(new docx.TableCell({children:[new docx.Paragraph({children:cr})],width:{size:100,type:docx.WidthType?docx.WidthType.AUTO:'auto'}}));}if(cells.length)rows2.push(new docx.TableRow({children:cells}));}
+            if(rows2.length)paragraphs.push(new docx.Table({rows:rows2,width:{size:100,type:'pct'}}));
+        } else if(tag==='hr'){
+            paragraphs.push(new docx.Paragraph({children:[new docx.TextRun({text:'________________________________________________'})]}));
+        }
+    }
+
+    if(!paragraphs.length) paragraphs.push(new docx.Paragraph({children:[new docx.TextRun({text:editor.innerText||' '})]}));
+
+    try {
+        var fname = (document.getElementById('docTitle').value||'document').replace(/[^a-zA-Z0-9\s]/g,'').trim()||'document';
+        var doc = new docx.Document({sections:[{properties:{page:{size:{width:isLand?15840:12240,height:isLand?12240:15840,orientation:isLand?(docx.PageOrientation?docx.PageOrientation.LANDSCAPE:'landscape'):(docx.PageOrientation?docx.PageOrientation.PORTRAIT:'portrait')}}},children:paragraphs}]});
+        var blob = await docx.Packer.toBlob(doc);
+        saveAs(blob, fname+'.docx');
+        showToast('File saved!','success');
+    } catch(err){console.error(err);showToast('Save error: '+err.message,'error');}
+}
+
+/* ─── KEYBOARD SHORTCUTS ─── */
+document.addEventListener('keydown', function(e) {
+    if(e.ctrlKey&&e.key==='z'){e.preventDefault();undo();}
+    if(e.ctrlKey&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();}
+    if(e.ctrlKey&&(e.key==='='||e.key==='+')){e.preventDefault();updateZoom(ZoomLevel+0.1);}
+    if(e.ctrlKey&&e.key==='-'){e.preventDefault();updateZoom(ZoomLevel-0.1);}
+    if(e.ctrlKey&&e.key==='0'){e.preventDefault();autoFitZoom();}
+    if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveFile();}
+    if(e.ctrlKey&&e.key==='h'){e.preventDefault();showFindReplace();}
+    if(e.ctrlKey&&e.key==='b'){e.preventDefault();cmd('bold');syncState();}
+    if(e.ctrlKey&&e.key==='i'){e.preventDefault();cmd('italic');syncState();}
+    if(e.ctrlKey&&e.key==='u'){e.preventDefault();cmd('underline');syncState();}
+});
+
+/* ─── RESIZE ─── */
+window.addEventListener('resize',function(){clearTimeout(_rTimer);_rTimer=setTimeout(autoFitZoom,150);});
+
+/* ─── CONTEXT MENU ─── */
+editor.addEventListener('contextmenu',function(e){
+    e.preventDefault();
+    var m=document.getElementById('contextMenu');
+    m.style.display='block'; m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px';
+});
+document.addEventListener('click',function(){document.getElementById('contextMenu').style.display='none';});
+
+/* ─── THEME ─── */
+// #region agent log
+function debugThemeLog(hypothesisId, message, data, runId) {
+    var payload = {sessionId:'bc62d0',runId:runId||'pre-fix',hypothesisId:hypothesisId,location:'public/online-word-editor.html:theme',message:message,data:data||{},timestamp:Date.now()};
+    var endpoint = 'http://127.0.0.1:7495/ingest/bbb1c851-3f6e-41e3-bdb1-1c5519271a8a';
+    var payloadStr = JSON.stringify(payload);
+    try {
+        if (navigator && typeof navigator.sendBeacon === 'function') {
+            var blob = new Blob([payloadStr], { type: 'application/json' });
+            navigator.sendBeacon(endpoint, blob);
+        }
+    } catch (e) {}
+    fetch(endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'bc62d0'},body:payloadStr}).catch(function(){});
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', endpoint, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('X-Debug-Session-Id', 'bc62d0');
+        xhr.send(payloadStr);
+    } catch (e2) {}
+}
+
+function captureThemeVisualState(runId, source) {
+    var root = document.documentElement;
+    var canvas = document.getElementById('canvasArea');
+    var doc = document.getElementById('editor');
+    if (!canvas || !doc) {
+        debugThemeLog('H5', 'theme capture skipped due to missing nodes', { source: source, hasCanvas: !!canvas, hasDoc: !!doc }, runId);
+        return;
+    }
+    var csCanvas = window.getComputedStyle(canvas);
+    var csDoc = window.getComputedStyle(doc);
+    var cssDocWhite = window.getComputedStyle(root).getPropertyValue('--doc-white').trim();
+    debugThemeLog('H1', 'canvas and doc computed colors', {
+        source: source,
+        theme: root.getAttribute('data-theme') || 'light',
+        cssDocWhite: cssDocWhite,
+        canvasBg: csCanvas.backgroundColor,
+        docBg: csDoc.backgroundColor,
+        docColor: csDoc.color
+    }, runId);
+}
+// #endregion
+
+document.getElementById('themeToggle').onclick = function() {
+    var h=document.documentElement, dark=h.getAttribute('data-theme')!=='dark';
+    // #region agent log
+    debugThemeLog('H2', 'theme toggle clicked', {
+        previousTheme: h.getAttribute('data-theme') || 'light',
+        nextTheme: dark ? 'dark' : 'light'
+    }, 'pre-fix');
+    // #endregion
+    h.setAttribute('data-theme',dark?'dark':'light');
+    document.getElementById('themeIcon').className=dark?'fas fa-sun':'fas fa-moon';
+    localStorage.setItem('ceraview_theme',dark?'dark':'light');
+    // #region agent log
+    captureThemeVisualState('pre-fix', 'after-toggle');
+    // #endregion
+};
+
+window.addEventListener('load',function(){
+    var saved=localStorage.getItem('ceraview_theme')||'light';
+    document.documentElement.setAttribute('data-theme',saved);
+    document.getElementById('themeIcon').className=saved==='dark'?'fas fa-sun':'fas fa-moon';
+    // #region agent log
+    debugThemeLog('H3', 'theme applied on load from localStorage', { savedTheme: saved }, 'pre-fix');
+    captureThemeVisualState('pre-fix', 'on-load');
+    // #endregion
+});
+
+window.onerror=function(msg,src,line,col,err){console.error(msg,line,err);return true;};
+</script>
+</body>
+</html>

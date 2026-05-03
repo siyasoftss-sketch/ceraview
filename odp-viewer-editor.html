@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description"
+        content="Free online ODP viewer and editor. Open, edit, and manage OpenDocument Presentations instantly without installation.">
+    <meta name="keywords"
+        content="ODP viewer, ODP editor, presentation viewer, online ODP tool, free file editor, openoffice presentation editor, libreoffice presentation online">
+    <meta name="author" content="Ceraview">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta property="og:title" content="Free Ceraview ODP Editor - Online Tool">
+    <meta property="og:description"
+        content="Edit and view ODP presentation files online instantly. No installation needed. Supports real-time editing and slide management.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.ceraview.com/odp-viewer-editor.html">
+    <meta property="og:image" content="https://www.ceraview.com/ceraview.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Ceraview ODP Editor - Online Tool">
+    <meta name="twitter:description"
+        content="Edit and view ODP presentation files online instantly with our free editor.">
+    <meta name="twitter:image" content="https://www.ceraview.com/ceraview.jpeg">
+    <link rel="canonical" href="https://www.ceraview.com/odp-viewer-editor.html">
+    <link rel="alternate" hreflang="en" href="https://www.ceraview.com/odp-viewer-editor.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.ceraview.com/odp-viewer-editor.html">
+    <title>Ceraview ODP Editor - Free Presentation Online</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="ceraview.jpeg">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "How do I open an ODP file online?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Drag and drop your ODP file into the upload zone on Ceraview, or click 'Start Blank Presentation' to create a new one from scratch."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can I edit ODP files on Ceraview?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes! Ceraview allows you to edit text, format styles, and manage slides in your ODP presentations directly in your browser."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is Ceraview ODP editor free?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, our ODP viewer and editor is completely free to use with no registration required."
+                    }
+                }
+            ]
+        }
+    </script>
+
+    <script>
+        (function () {
+            const menuToggle = document.getElementById('menuToggle');
+            const headerRight = document.querySelector('.header-right');
+            if (!menuToggle || !headerRight) return;
+            
+            // Toggle menu on button click
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                headerRight.classList.toggle('open');
+            });
+            
+            // Close menu when a link is clicked
+            headerRight.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    headerRight.classList.remove('open');
+                });
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!menuToggle.contains(e.target) && !headerRight.contains(e.target)) {
+                    headerRight.classList.remove('open');
+                }
+            });
+        })();
+    </script>
+    <style>
+        :root {
+            --slide-bg: #ffffff;
+            --slide-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            text-align: center;
+            background-color: var(--bg-primary);
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 95%;
+            max-width: 1400px;
+            margin: 20px auto;
+        }
+
+        #odp-drop-area {
+            width: 100%;
+            max-width: 600px;
+            height: 250px;
+            border: 3px dashed var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 40px auto;
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        #odp-drop-area:hover {
+            border-color: var(--accent-primary);
+            background-color: var(--bg-tertiary);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        #odp-drop-area i.drop-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--accent-primary);
+        }
+
+        #slide-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+            margin-top: 30px;
+            padding-bottom: 150px;
+        }
+
+        .slide-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .slide-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: var(--bg-tertiary);
+            padding: 4px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slide {
+            background-color: var(--slide-bg);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            box-shadow: var(--slide-shadow);
+            width: 100%;
+            max-width: 960px;
+            min-height: 540px;
+            margin: 0 auto;
+            position: relative;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: stretch;
+            overflow: auto;
+            color: #333;
+            text-align: left;
+        }
+
+        .slide [contenteditable="true"] {
+            outline: none;
+            padding: 8px 10px;
+            border: 2px transparent dashed;
+            border-radius: 6px;
+            transition: all 0.2s;
+            width: 100%;
+            min-height: 1.5em;
+        }
+
+        .slide [contenteditable="true"]:hover {
+            border-color: rgba(100, 100, 200, 0.3);
+            background-color: rgba(100, 100, 200, 0.03);
+        }
+
+        .slide [contenteditable="true"]:focus {
+            border-color: var(--accent-primary);
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 3px rgba(100, 100, 200, 0.15);
+        }
+
+        .slide-title {
+            font-size: 2.4rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+            color: #1a1a2e;
+            line-height: 1.3;
+        }
+
+        .slide-body {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            color: #333;
+            flex: 1;
+        }
+
+        .slide-body p {
+            margin: 0 0 10px 0;
+        }
+
+        .slide-body ul,
+        .slide-body ol {
+            padding-left: 25px;
+            margin: 10px 0;
+        }
+
+        .slide-body li {
+            margin-bottom: 6px;
+        }
+
+        .slide-image-wrap {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .slide-image {
+            max-width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .chart-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 12px;
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .chart-placeholder i {
+            font-size: 3.5rem;
+            opacity: 0.9;
+        }
+
+        .chart-placeholder .chart-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .chart-placeholder .chart-path {
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+
+        .chart-placeholder .chart-note {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* Slide Navigation Toolbar */
+        .slide-nav {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.9;
+        }
+
+        .slide-nav:hover {
+            opacity: 1;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent-primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.1);
+            background: var(--accent-secondary);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .nav-btn:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slide-indicator {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .slide-nav {
+                bottom: 20px;
+                right: 20px;
+                padding: 10px;
+            }
+
+            .nav-btn {
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        /* Toolbar Styles */
+        .advanced-toolbar {
+            display: none;
+            position: sticky;
+            top: 80px;
+            z-index: 100;
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1100px;
+            animation: slideInDown 0.4s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 5px;
+            padding: 0 10px;
+            border-right: 1px solid var(--border-color);
+            align-items: center;
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .tool-btn:hover {
+            background-color: var(--bg-tertiary);
+            border-color: var(--border-color);
+            color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        .tool-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .color-input {
+            width: 35px;
+            height: 35px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+
+        .btn-main {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+            font-size: 0.95rem;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.1);
+        }
+
+        .action-bar {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 10000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            color: white;
+        }
+
+        .spinner {
+            border: 6px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-primary);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Dark mode overrides */
+        [data-theme="dark"] .slide {
+            background-color: #1e1e2e;
+            color: #e0e0e0;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        [data-theme="dark"] .slide-title {
+            color: #e8e8ff;
+        }
+
+        [data-theme="dark"] .slide-body {
+            color: #ccc;
+        }
+
+        [data-theme="dark"] .slide [contenteditable="true"]:focus {
+            background-color: rgba(30, 30, 50, 0.95);
+        }
+
+        /* Debug info bar */
+        .debug-bar {
+            background: #1a1a2e;
+            color: #7fdbca;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: left;
+            max-width: 960px;
+            width: 100%;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header">
+            <a href="index.html" class="logo">
+                <img src="img/icon.png" alt="Ceraview Logo">
+            </a>
+            <div class="header-right">
+                <a href="index.html">Home</a>
+                <a href="free-csv-viewer-online.html">CSV Editor</a>
+                <a href="free-xlsx-viewer-online.html">XLSX Editor</a>
+                <a href="free-vcf-viewer-online.html">VCF Editor</a>
+                <a href="online-word-editor.html">Word Editor</a>
+                <!-- <a href="odp-viewer-editor.html" class="active">ODP Editor</a> -->
+                <a href="notepad.html">Notepad</a>
+            </div>
+                <a href="sketch-board.html">Sketch Board</a>
+            </div>
+            <button class="menu-toggle" id="menuToggle" title="Open menu" aria-label="Toggle menu">☰</button>
+            <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <p style="font-weight: 700; font-size: 1.2rem;">Analyzing Presentation Package...</p>
+        <p id="loadingDetail" style="font-size: 0.9rem; opacity: 0.8;">Extracting slides and assets</p>
+    </div>
+
+    <div class="container">
+        <div class="main_text">
+            <h1>Ceraview ODP Editor</h1>
+            <p>Advanced real-time ODP editing suite with full asset support.</p>
+        </div>
+
+        <div id="odp-drop-area">
+            <i class="fas fa-file-powerpoint drop-icon"></i>
+            <p style="font-size: 1.4rem; font-weight: 700;">Drag & Drop ODP File Here</p>
+            <p style="font-size: 1rem; color: var(--text-tertiary);">or click to browse your local storage</p>
+            <input type="file" id="odpFileInput" accept=".odp" style="display:none;">
+            <button class="btn-main" style="margin-top: 25px;" onclick="createNewPresentation()">
+                <i class="fas fa-magic"></i> Start Blank Presentation
+            </button>
+        </div>
+
+        <div class="advanced-toolbar" id="toolbar">
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="formatDoc('undo')" title="Undo"><i class="fas fa-undo"></i></button>
+                <button class="tool-btn" onclick="formatDoc('redo')" title="Redo"><i class="fas fa-redo"></i></button>
+            </div>
+            <div class="toolbar-group">
+                <select class="tool-select" onchange="formatDoc('fontName', this.value)" id="fontSelect">
+                    <option value="Arial">Arial</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Impact">Impact</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+                <select class="tool-select" onchange="formatDoc('fontSize', this.value)" id="sizeSelect">
+                    <option value="3">Small</option>
+                    <option value="4" selected>Normal</option>
+                    <option value="5">Large</option>
+                    <option value="6">Extra Large</option>
+                    <option value="7">Heading</option>
+                </select>
+            </div>
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="formatDoc('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                <button class="tool-btn" onclick="formatDoc('italic')" title="Italic"><i
+                        class="fas fa-italic"></i></button>
+                <button class="tool-btn" onclick="formatDoc('underline')" title="Underline"><i
+                        class="fas fa-underline"></i></button>
+            </div>
+            <div class="toolbar-group">
+                <button class="tool-btn" onclick="formatDoc('justifyLeft')" title="Align Left"><i
+                        class="fas fa-align-left"></i></button>
+                <button class="tool-btn" onclick="formatDoc('justifyCenter')" title="Align Center"><i
+                        class="fas fa-align-center"></i></button>
+                <button class="tool-btn" onclick="formatDoc('justifyRight')" title="Align Right"><i
+                        class="fas fa-align-right"></i></button>
+            </div>
+            <div class="toolbar-group">
+                <input type="color" class="color-input" onchange="formatDoc('foreColor', this.value)" title="Text Color"
+                    value="#1a1a1a">
+                <button class="tool-btn" onclick="formatDoc('removeFormat')" title="Reset Styles"><i
+                        class="fas fa-eraser"></i></button>
+            </div>
+        </div>
+
+        <div class="action-bar" id="actionBar" style="display: none;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn-main" onclick="confirmNewPresentation()" style="background: var(--accent-tertiary);">
+                    <i class="fas fa-file-alt"></i> New
+                </button>
+                <button class="btn-main" id="addSlideBtn">
+                    <i class="fas fa-plus-circle"></i> Add Slide
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn-main" id="actionBarBackBtn"
+                    style="background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color);">
+                    <i class="fas fa-chevron-left"></i> Back
+                </button>
+                <button class="btn-main" id="actionBarNextBtn"
+                    style="background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color);">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn-main" onclick="savePresentation()" style="background: var(--success);">
+                    <i class="fas fa-cloud-download-alt"></i> Export
+                </button>
+                <button class="btn-main" onclick="location.reload()" style="background: var(--danger);">
+                    <i class="fas fa-door-open"></i> Exit
+                </button>
+            </div>
+        </div>
+
+        <div id="slide-container"></div>
+
+        <div id="slide-nav" class="slide-nav" style="display: none;">
+            <button id="btnShowFAQ" class="nav-btn" title="Help & FAQ"
+                style="background: var(--bg-tertiary); color: var(--text-primary);">
+                <i class="fas fa-question-circle"></i>
+            </button>
+            <button id="prevSlideBtn" class="nav-btn" title="Previous Slide">
+                <i class="fas fa-chevron-up"></i>
+            </button>
+            <div id="slideIndicator" class="slide-indicator">Slide 1 of 1</div>
+            <button id="nextSlideBtn" class="nav-btn" title="Next Slide">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+
+        <!-- FAQ Drawer -->
+        <div class="faq-drawer" id="faqDrawer">
+            <div class="faq-drawer-header">
+                <h2>ODP Editor Help</h2>
+                <button class="btn-close-faq" id="btnCloseFAQ">&times;</button>
+            </div>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <h4>How to edit text?</h4>
+                    <p>Click on any text element on the slide to start editing. Use the toolbar at the top for
+                        formatting like bold, italic, and colors.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>How to add slides?</h4>
+                    <p>Click the 'Add Slide' button in the action bar after uploading or creating a presentation.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>How to export?</h4>
+                    <p>Click 'Export' in the action bar to download your presentation as an ODP file. All changes will
+                        be saved in the final file.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+        const dropArea = document.getElementById('odp-drop-area');
+        const fileInput = document.getElementById('odpFileInput');
+        const slideContainer = document.getElementById('slide-container');
+        const toolbar = document.getElementById('toolbar');
+        const actionBar = document.getElementById('actionBar');
+        const loading = document.getElementById('loading');
+        const slideNav = document.getElementById('slide-nav');
+        const prevSlideBtn = document.getElementById('prevSlideBtn');
+        const nextSlideBtn = document.getElementById('nextSlideBtn');
+        const slideIndicator = document.getElementById('slideIndicator');
+        const actionBarNextBtn = document.getElementById('actionBarNextBtn');
+        const actionBarBackBtn = document.getElementById('actionBarBackBtn');
+
+        let activeBlobUrls = [];
+        let originalZip = null;
+        let slides = [];
+
+        dropArea.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                fileInput.click();
+            }
+        });
+
+        dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.style.borderColor = 'var(--accent-primary)'; });
+        dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = 'var(--border-color)'; });
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function clearBlobs() {
+            activeBlobUrls.forEach(url => URL.revokeObjectURL(url));
+            activeBlobUrls = [];
+        }
+
+        // ===== XML PARSING HELPERS =====
+        // Use getElementsByTagNameNS which is the correct way to handle XML namespaces
+
+        const NS = {
+            draw: 'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0',
+            text: 'urn:oasis:names:tc:opendocument:xmlns:text:1.0',
+            office: 'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
+            xlink: 'http://www.w3.org/1999/xlink',
+            presentation: 'urn:oasis:names:tc:opendocument:xmlns:presentation:1.0',
+            table: 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
+            chart: 'urn:oasis:names:tc:opendocument:xmlns:chart:1.0',
+        };
+
+        function getByNS(parent, nsKey, localName) {
+            return Array.from(parent.getElementsByTagNameNS(NS[nsKey], localName));
+        }
+
+        // Recursively extract all readable text from an XML node
+        function extractText(node) {
+            let text = '';
+            if (node.nodeType === 3) { // TEXT_NODE
+                text += node.nodeValue;
+            }
+            if (node.childNodes) {
+                for (let i = 0; i < node.childNodes.length; i++) {
+                    text += extractText(node.childNodes[i]);
+                }
+            }
+            return text;
+        }
+
+        // Extract structured HTML from text paragraphs
+        function extractParagraphsHTML(parentNode) {
+            const paragraphs = getByNS(parentNode, 'text', 'p');
+            if (paragraphs.length === 0) return '';
+
+            let html = '';
+            paragraphs.forEach(p => {
+                const txt = extractText(p).trim();
+                if (txt) {
+                    html += '<p>' + escapeHtml(txt) + '</p>';
+                }
+            });
+            return html;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Resolve an image path from the ZIP
+        async function resolveImage(href, zip) {
+            if (!href || !zip) return null;
+
+            // Try different path variations
+            const paths = [
+                href,
+                href.replace(/^\.\//, ''),
+                'Pictures/' + href.split('/').pop(),
+            ];
+
+            for (const path of paths) {
+                const file = zip.file(path);
+                if (file) {
+                    try {
+                        const blob = await file.async('blob');
+                        const url = URL.createObjectURL(blob);
+                        activeBlobUrls.push(url);
+                        return { url, path };
+                    } catch (e) {
+                        console.warn('Failed to extract image:', path, e);
+                    }
+                }
+            }
+
+            // Also try scanning Pictures/ folder
+            const picturesFolder = zip.folder('Pictures');
+            if (picturesFolder) {
+                const files = [];
+                picturesFolder.forEach((relativePath, fileEntry) => {
+                    files.push({ path: 'Pictures/' + relativePath, entry: fileEntry });
+                });
+                if (files.length > 0 && href) {
+                    const baseName = href.split('/').pop();
+                    const match = files.find(f => f.path.endsWith(baseName));
+                    if (match) {
+                        try {
+                            const blob = await match.entry.async('blob');
+                            const url = URL.createObjectURL(blob);
+                            activeBlobUrls.push(url);
+                            return { url, path: match.path };
+                        } catch (e) { /* skip */ }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // ===== MAIN FILE HANDLER =====
+        async function handleFile(file) {
+            loading.style.display = 'flex';
+            loadingDetail.textContent = 'Reading ZIP archive...';
+            clearBlobs();
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                originalZip = await JSZip.loadAsync(arrayBuffer);
+
+                const contentXmlFile = originalZip.file("content.xml");
+                if (!contentXmlFile) throw new Error("Not a valid ODP file (missing content.xml)");
+
+                loadingDetail.textContent = 'Parsing XML content...';
+                const contentXml = await contentXmlFile.async("text");
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(contentXml, "text/xml");
+
+                // Check for parse errors
+                const parseError = xmlDoc.querySelector('parsererror');
+                if (parseError) {
+                    console.error('XML Parse Error:', parseError.textContent);
+                    throw new Error('Failed to parse content.xml');
+                }
+
+                // Get all draw:page elements
+                const pages = getByNS(xmlDoc, 'draw', 'page');
+                console.log('Found', pages.length, 'slides');
+
+                slides = [];
+                slideContainer.innerHTML = '';
+
+                for (let i = 0; i < pages.length; i++) {
+                    loadingDetail.textContent = `Processing slide ${i + 1} of ${pages.length}...`;
+                    const page = pages[i];
+                    const slideData = { elements: [], pageName: page.getAttribute('draw:name') || `Slide ${i + 1}` };
+
+                    // Get all frames in this page
+                    const frames = getByNS(page, 'draw', 'frame');
+                    console.log(`  Slide ${i + 1}: ${frames.length} frames`);
+
+                    for (let f = 0; f < frames.length; f++) {
+                        const frame = frames[f];
+                        const frameName = frame.getAttribute('draw:name') || '';
+                        const presClass = frame.getAttributeNS(NS.presentation, 'class') || '';
+
+                        let handled = false;
+
+                        // 1. Check for embedded images (draw:image)
+                        const images = getByNS(frame, 'draw', 'image');
+                        for (const imgNode of images) {
+                            const href = imgNode.getAttributeNS(NS.xlink, 'href');
+                            console.log('    Found image ref:', href);
+
+                            const resolved = await resolveImage(href, originalZip);
+                            if (resolved) {
+                                slideData.elements.push({ type: 'image', url: resolved.url, path: resolved.path });
+                                handled = true;
+                            }
+                        }
+
+                        // 2. Check for embedded objects (charts, tables, etc.)
+                        const objects = getByNS(frame, 'draw', 'object');
+                        for (const objNode of objects) {
+                            const href = objNode.getAttributeNS(NS.xlink, 'href') || '';
+                            console.log('    Found object ref:', href);
+
+                            // Try to detect chart type from sub-content.xml
+                            let chartType = 'Chart / Object';
+                            const objPath = href.replace(/^\.\//, '') + '/content.xml';
+                            const objFile = originalZip.file(objPath);
+                            if (objFile) {
+                                try {
+                                    const objXml = await objFile.async('text');
+                                    if (objXml.includes('chart:class="chart:bar"')) chartType = 'Bar Chart';
+                                    else if (objXml.includes('chart:class="chart:line"')) chartType = 'Line Chart';
+                                    else if (objXml.includes('chart:class="chart:circle"') || objXml.includes('chart:class="chart:pie"')) chartType = 'Pie Chart';
+                                    else if (objXml.includes('chart:class="chart:area"')) chartType = 'Area Chart';
+                                    else if (objXml.includes('chart:class="chart:scatter"')) chartType = 'Scatter Chart';
+                                    else if (objXml.includes('chart:')) chartType = 'Chart (Detected)';
+                                    else if (objXml.includes('table:')) chartType = 'Table Object';
+                                } catch (e) { /* skip */ }
+                            }
+
+                            slideData.elements.push({ type: 'chart', name: href || 'Embedded Object', chartType: chartType });
+                            handled = true;
+                        }
+
+                        // 3. Extract text from text-box inside this frame
+                        const textBoxes = getByNS(frame, 'draw', 'text-box');
+                        for (const tb of textBoxes) {
+                            // Check for headings first
+                            const headings = getByNS(tb, 'text', 'h');
+                            if (headings.length > 0) {
+                                const titleText = headings.map(h => extractText(h).trim()).filter(t => t).join(' ');
+                                if (titleText) {
+                                    slideData.elements.push({ type: 'title', text: titleText });
+                                    handled = true;
+                                    continue;
+                                }
+                            }
+
+                            // Check for paragraphs
+                            const paras = getByNS(tb, 'text', 'p');
+                            if (paras.length > 0) {
+                                let paraHtml = '';
+                                paras.forEach(p => {
+                                    const txt = extractText(p).trim();
+                                    if (txt) paraHtml += '<p>' + escapeHtml(txt) + '</p>';
+                                });
+
+                                if (paraHtml) {
+                                    // If it's a title/subtitle class, treat as title
+                                    if (presClass === 'title' || presClass === 'subtitle') {
+                                        const plainText = paras.map(p => extractText(p).trim()).filter(t => t).join(' ');
+                                        slideData.elements.push({ type: 'title', text: plainText });
+                                    } else {
+                                        slideData.elements.push({ type: 'content', text: paraHtml });
+                                    }
+                                    handled = true;
+                                }
+                            }
+                        }
+
+                        // 4. Fallback: if frame has no text-box but has direct text
+                        if (!handled) {
+                            const directText = extractText(frame).trim();
+                            if (directText) {
+                                if (presClass === 'title') {
+                                    slideData.elements.push({ type: 'title', text: directText });
+                                } else {
+                                    slideData.elements.push({ type: 'content', text: '<p>' + escapeHtml(directText) + '</p>' });
+                                }
+                            }
+                        }
+                    }
+
+                    // If no elements were found, add a placeholder
+                    if (slideData.elements.length === 0) {
+                        slideData.elements.push({ type: 'title', text: slideData.pageName });
+                        slideData.elements.push({ type: 'content', text: '<p style="color: #999;">(This slide has no extractable text content)</p>' });
+                    }
+
+                    addSlideToUI(slideData);
+                }
+
+                if (pages.length === 0) {
+                    alert('No slides found in this ODP file.');
+                } else {
+                    initEditor();
+                }
+            } catch (err) {
+                console.error('ODP Load Error:', err);
+                alert("Error: " + err.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // ===== CREATE NEW =====
+        function confirmNewPresentation() {
+            if (confirm("Create a new presentation? Any unsaved changes will be lost.")) {
+                createNewPresentation();
+            }
+        }
+
+        function createNewPresentation() {
+            loading.style.display = 'flex';
+            loadingDetail.textContent = 'Initializing blank presentation...';
+
+            // Reset State
+            clearBlobs();
+            originalZip = null;
+            slides = [];
+            currentSlideIndex = 0;
+            slideContainer.innerHTML = '';
+
+            setTimeout(() => {
+                addSlideToUI({
+                    elements: [
+                        { type: 'title', text: 'Ceraview Professional' },
+                        { type: 'content', text: '<p>Click here to add subtitle or summary text</p>' }
+                    ]
+                });
+                addSlideToUI({
+                    elements: [
+                        { type: 'title', text: 'Agenda' },
+                        { type: 'content', text: '<ul><li>Introduction & Overview</li><li>Market Analysis</li><li>Growth Strategy</li><li>Next Steps</li></ul>' }
+                    ]
+                });
+                initEditor();
+                updateSlideIndicatorUI();
+                loading.style.display = 'none';
+            }, 500);
+        }
+
+        // ===== SLIDE UI =====
+        function addSlideToUI(slideData) {
+            const index = slides.length;
+            slides.push(slideData);
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'slide-wrapper';
+
+            let elementsHtml = '';
+            slideData.elements.forEach((el, elIdx) => {
+                if (el.type === 'title') {
+                    elementsHtml += `<div class="slide-title" contenteditable="true" data-index="${index}" data-el-index="${elIdx}">${escapeHtml(el.text)}</div>`;
+                } else if (el.type === 'content') {
+                    elementsHtml += `<div class="slide-body" contenteditable="true" data-index="${index}" data-el-index="${elIdx}">${el.text}</div>`;
+                } else if (el.type === 'image') {
+                    elementsHtml += `<div class="slide-image-wrap"><img src="${el.url}" class="slide-image" alt="Slide Image"><div style="font-size:0.7rem; color:#888; margin-top:5px;">${escapeHtml(el.path)}</div></div>`;
+                } else if (el.type === 'chart') {
+                    const iconClass = el.chartType.includes('Pie') ? 'fa-chart-pie' :
+                        el.chartType.includes('Line') ? 'fa-chart-line' :
+                            el.chartType.includes('Area') ? 'fa-chart-area' :
+                                el.chartType.includes('Scatter') ? 'fa-braille' :
+                                    'fa-chart-bar';
+                    elementsHtml += `
+                        <div class="chart-placeholder">
+                            <i class="fas ${iconClass}"></i>
+                            <div class="chart-label">${escapeHtml(el.chartType)}</div>
+                            <div class="chart-path">${escapeHtml(el.name)}</div>
+                            <div class="chart-note">Interactive chart rendering is not available in browser-only mode</div>
+                        </div>
+                    `;
+                }
+            });
+
+            wrapper.innerHTML = `
+                <div class="slide-label">SLIDE ${index + 1}</div>
+                <div class="slide" id="slide-${index}">
+                    ${elementsHtml}
+                </div>
+            `;
+            slideContainer.appendChild(wrapper);
+        }
+
+        document.getElementById('addSlideBtn').addEventListener('click', () => {
+            addSlideToUI({
+                elements: [
+                    { type: 'title', text: 'Slide Heading' },
+                    { type: 'content', text: '<p>Enter text here...</p>' }
+                ]
+            });
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            initEditor();
+        });
+
+        // ===== EDITOR =====
+        function initEditor() {
+            dropArea.style.display = 'none';
+            toolbar.style.display = 'flex';
+            actionBar.style.display = 'flex';
+            slideNav.style.display = 'flex';
+
+            document.querySelectorAll('[contenteditable]').forEach(el => {
+                el.removeEventListener('input', onContentEdit);
+                el.addEventListener('input', onContentEdit);
+            });
+
+            setupSlideObserver();
+            updateSlideIndicatorUI();
+        }
+
+        // ===== SLIDE NAVIGATION =====
+        let currentSlideIndex = 0;
+        let slideObserver = null;
+
+        function setupSlideObserver() {
+            if (slideObserver) slideObserver.disconnect();
+
+            slideObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const wrapper = entry.target;
+                        const label = wrapper.querySelector('.slide-label');
+                        if (label) {
+                            const text = label.textContent;
+                            const match = text.match(/SLIDE (\d+)/);
+                            if (match) {
+                                currentSlideIndex = parseInt(match[1]) - 1;
+                                updateSlideIndicatorUI();
+                            }
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.5
+            });
+
+            document.querySelectorAll('.slide-wrapper').forEach(wrapper => {
+                slideObserver.observe(wrapper);
+            });
+        }
+
+        function updateSlideIndicatorUI() {
+            const displayIndex = slides.length > 0 ? currentSlideIndex + 1 : 0;
+            slideIndicator.textContent = `Slide ${displayIndex} of ${slides.length}`;
+
+            const isFirst = currentSlideIndex === 0 || slides.length === 0;
+            const isLast = currentSlideIndex === slides.length - 1 || slides.length === 0;
+
+            prevSlideBtn.disabled = isFirst;
+            nextSlideBtn.disabled = isLast;
+
+            if (actionBarBackBtn) actionBarBackBtn.disabled = isFirst;
+            if (actionBarNextBtn) actionBarNextBtn.disabled = isLast;
+        }
+
+        function scrollToSlide(index) {
+            const wrappers = document.querySelectorAll('.slide-wrapper');
+            if (wrappers[index]) {
+                wrappers[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        prevSlideBtn.addEventListener('click', () => {
+            if (currentSlideIndex > 0) {
+                scrollToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        nextSlideBtn.addEventListener('click', () => {
+            if (currentSlideIndex < slides.length - 1) {
+                scrollToSlide(currentSlideIndex + 1);
+            }
+        });
+
+        if (actionBarBackBtn) {
+            actionBarBackBtn.addEventListener('click', () => {
+                if (currentSlideIndex > 0) scrollToSlide(currentSlideIndex - 1);
+            });
+        }
+
+        if (actionBarNextBtn) {
+            actionBarNextBtn.addEventListener('click', () => {
+                if (currentSlideIndex < slides.length - 1) scrollToSlide(currentSlideIndex + 1);
+            });
+        }
+
+        function onContentEdit(e) {
+            const idx = parseInt(e.target.getAttribute('data-index'));
+            const elIdx = parseInt(e.target.getAttribute('data-el-index'));
+            if (slides[idx] && slides[idx].elements[elIdx]) {
+                slides[idx].elements[elIdx].text = e.target.innerHTML;
+            }
+        }
+
+        function formatDoc(cmd, value = null) {
+            document.execCommand(cmd, false, value);
+        }
+
+        // ===== SAVE =====
+        async function savePresentation() {
+            loading.style.display = 'flex';
+            loadingDetail.textContent = 'Preparing export...';
+            try {
+                const sessionData = {
+                    version: "1.0",
+                    exportDate: new Date().toISOString(),
+                    slides: slides
+                };
+                const blob = new Blob([JSON.stringify(sessionData, null, 2)], { type: "application/json" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Ceraview_Export_${Date.now()}.json`;
+                a.click();
+
+                setTimeout(() => {
+                    if (confirm("Also save as PDF? (Uses browser print)")) {
+                        window.print();
+                    }
+                }, 1000);
+
+            } catch (err) {
+                console.error(err);
+                alert("Save failed.");
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // ===== THEME =====
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+            setTheme(theme);
+        }
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme') || 'light';
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        initTheme();
+
+        // FAQ Logic
+        document.getElementById('btnShowFAQ')?.addEventListener('click', () => {
+            document.getElementById('faqDrawer').classList.add('active');
+        });
+        document.getElementById('btnCloseFAQ')?.addEventListener('click', () => {
+            document.getElementById('faqDrawer').classList.remove('active');
+        });
+        window.addEventListener('click', (e) => {
+            const drawer = document.getElementById('faqDrawer');
+            if (drawer && drawer.classList.contains('active') && !drawer.contains(e.target) && !document.getElementById('btnShowFAQ')?.contains(e.target)) {
+                drawer.classList.remove('active');
+            }
+        });
+    </script>
+
+    <footer style="margin-top: 60px;">
+        <div class="footer-top">
+            <div class="footer-column">
+                <h3>Editor And Viewer Tool</h3>
+                <ul>
+                    <li><a href="free-csv-viewer-online.html">CSV Editor</a></li>
+                    <li><a href="free-xlsx-viewer-online.html">XLSX Editor</a></li>
+                    <li><a href="free-vcf-viewer-online.html">VCF Viewer and Editor</a></li>
+                    <li><a href="online-word-editor.html">Word Editor</a></li>
+                    <!-- <li><a href="odp-viewer-editor.html">ODP Editor</a></li> -->
+                    <li><a href="notepad.html">Notepad</a></li>
+                    <li><a href="sketch-board.html">Sketch Board</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Company</h3>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="privacy-policy.html">Privacy Policy</a></li>
+                    <li><a href="terms-of-service.html">Terms of Service</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Connect with Us</h3>
+                <ul>
+                    <li><a href="#facebook">Facebook</a></li>
+                    <li><a href="#twitter">Twitter</a></li>
+                    <li><a href="#instagram">Instagram</a></li>
+                    <li><a href="#linkedin">LinkedIn</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Make Money with Us</h3>
+                <ul>
+                    <li><a href="#sell">Sell on ToolSite</a></li>
+                    <li><a href="#affiliate">Become an Affiliate</a></li>
+                    <li><a href="#ads">Advertise Your Products</a></li>
+                    <li><a href="#services">Tool Services</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-logo">
+                <img src="img/footer-icon.png" alt="Footer Logo">
+            </div>
+            <div class="footer-links">
+                <p>&copy; 2026 Ceraview. All Rights Reserved.</p>
+                <p>
+                    <a href="privacy-policy.html">Privacy Policy</a> |
+                    <a href="terms-of-service.html">Terms of Service</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

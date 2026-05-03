@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://www.ceraview.com/vcf-viewer-editor.html">
+  <link rel="alternate" hreflang="en" href="https://www.ceraview.com/vcf-viewer-editor.html">
+  <link rel="alternate" hreflang="hi" href="https://www.ceraview.com/hi/vcf.html">
+  <link rel="alternate" hreflang="x-default" href="https://www.ceraview.com/vcf-viewer-editor.html">
+  <title>VCF Studio — Contact Manager</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --surface: #fff;
+      --surface2: #f7f9fc;
+      --border: #e3e8f0;
+      --border2: #c8d3e0;
+      --accent: #2563eb;
+      --accent-lt: #eff4ff;
+      --accent-dk: #1d4ed8;
+      --green: #16a34a;
+      --green-lt: #f0fdf4;
+      --orange: #ea580c;
+      --orange-lt: #fff7ed;
+      --red: #dc2626;
+      --red-lt: #fef2f2;
+      --purple: #7c3aed;
+      --purple-lt: #f5f3ff;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      --text-strong: #020617;
+      --sh-sm: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+      --sh: 0 4px 16px rgba(0, 0, 0, .07), 0 1px 4px rgba(0, 0, 0, .04);
+      --sh-lg: 0 12px 32px rgba(0, 0, 0, .10), 0 4px 8px rgba(0, 0, 0, .05);
+      --r: 12px;
+      --rsm: 8px;
+      --rxs: 6px;
+      --fn: 'DM Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+      --tr: .18s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --surface3: #252b3d;
+      --border: #2d3550;
+      --border2: #3d4a6a;
+      --blue: #4f8ef7;
+      --blue2: #3a7de8;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --red: #f43f5e;
+      --orange: #f59e0b;
+      --purple: #a78bfa;
+      --accent-lt: #eff4ff70;
+
+      --text: #f1f5f9;
+      --text2: #cbd5e1;
+      --text3: #94a3b8;
+      --text-strong: #ffffff;
+
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: var(--fn);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased
+    }
+
+    /* HEADER */
+    .hdr {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: 54px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh-sm)
+    }
+
+    .hdr-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none
+    }
+
+    .hdr-logo-ic {
+      width: 30px;
+      height: 30px;
+      background: var(--accent);
+      border-radius: var(--rxs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px
+    }
+
+    .hdr-sep {
+      flex: 1
+    }
+
+    .hdr-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: 8px 14px;
+      border-radius: var(--rxs);
+      font-size: 13.5px;
+      font-family: var(--fn);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--tr);
+      font-weight: 600
+    }
+
+    .hdr-btn:hover {
+      background: var(--surface2);
+      border-color: var(--border2);
+      color: var(--text)
+    }
+
+    .hdr-btn.prim {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff77
+    }
+
+    .hdr-btn.prim:hover {
+      background: var(--accent-dk);
+      border-color: var(--accent-dk)
+    }
+
+    footer {
+      margin-top: 100px;
+    }
+
+    @media (max-width: 480px) {
+      .header-right {
+        display: none !important;
+      }
+    }
+
+    /* ════════════════════════════════
+   CONTENT SECTIONS
+════════════════════════════════ */
+    .section {
+      padding: 64px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-title {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -.5px;
+      margin-bottom: 8px;
+      color: var(--text-strong);
+    }
+
+    .sec-sub {
+      color: var(--text2);
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      opacity: 0;
+      transition: .2s;
+    }
+
+    .feat-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .feat-card:hover::before {
+      opacity: 1;
+    }
+
+    .feat-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .feat-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .feat-card p {
+      font-size: 12.5px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .use-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      list-style: none;
+    }
+
+    .use-grid li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: .15s;
+    }
+
+    .use-grid li:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 18px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--ui);
+      gap: 10px;
+      text-align: left;
+      transition: .15s;
+    }
+
+    .faq-q:hover {
+      color: var(--blue);
+    }
+
+    .faq-arr {
+      font-size: 11px;
+      color: var(--text3);
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-arr {
+      transform: rotate(180deg);
+      color: var(--blue);
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .25s ease;
+    }
+
+    .faq-body-in {
+      padding: 0 18px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+    }
+
+
+    /* LANDING */
+    .landing-wrap {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 40px 20px 80px
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 36px
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -.4px;
+      margin-bottom: 10px
+    }
+
+    .hero h1 span {
+      color: var(--accent)
+    }
+
+    .hero p {
+      color: var(--text2);
+      font-size: 15px;
+      max-width: 460px;
+      margin: 0 auto
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px
+    }
+
+    .sc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      box-shadow: var(--sh-sm);
+      transition: var(--tr)
+    }
+
+    .sc:hover {
+      box-shadow: var(--sh);
+      transform: translateY(-1px)
+    }
+
+    .sc-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text3)
+    }
+
+    .sc-val {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 6px 0 3px
+    }
+
+    .sc-sub {
+      font-size: 11px;
+      color: var(--text3)
+    }
+
+    .sc.c-blue .sc-val {
+      color: var(--accent)
+    }
+
+    .sc.c-green .sc-val {
+      color: var(--green)
+    }
+
+    .sc.c-orange .sc-val {
+      color: var(--orange)
+    }
+
+    .sc.c-purple .sc-val {
+      color: var(--purple)
+    }
+
+    /* DROP ZONE */
+    .dz {
+      background: var(--surface);
+      border: 2px dashed var(--border2);
+      border-radius: var(--r);
+      padding: 52px 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px
+    }
+
+    .dz:hover,
+    .dz.over {
+      border-color: var(--accent);
+      box-shadow: var(--sh);
+      transform: translateY(-2px)
+    }
+
+    .dz-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--accent-lt);
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none
+    }
+
+    .dz:hover .dz-bg,
+    .dz.over .dz-bg {
+      opacity: 1
+    }
+
+    .dz-inner {
+      position: relative
+    }
+
+    .dz-ic {
+      width: 60px;
+      height: 60px;
+      background: var(--accent-lt);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 22px;
+      color: var(--accent);
+      transition: transform .2s
+    }
+
+    .dz:hover .dz-ic {
+      transform: scale(1.08)
+    }
+
+    .dz h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin-bottom: 5px
+    }
+
+    .dz p {
+      color: var(--text2);
+      margin-bottom: 20px;
+      font-size: 14px;
+      line-height: 1.7
+    }
+
+    .dz-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #ffffff82;
+      padding: 10px 22px;
+      border-radius: var(--rxs);
+      font-weight: 600;
+      font-family: var(--fn);
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      transition: var(--tr)
+    }
+
+    .dz-btn:hover {
+      background: var(--accent-dk)
+    }
+
+    .dz-hint {
+      display: block;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text3)
+    }
+
+    /* FEATURES */
+    .feats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px
+    }
+
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: var(--sh-sm)
+    }
+
+    .feat-ic {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rsm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px
+    }
+
+    .feat-ic.blue {
+      background: var(--accent-lt);
+      color: var(--accent)
+    }
+
+    .feat-ic.green {
+      background: var(--green-lt);
+      color: var(--green)
+    }
+
+    .feat-ic.orange {
+      background: var(--orange-lt);
+      color: var(--orange)
+    }
+
+    .feat-ic.purple {
+      background: var(--purple-lt);
+      color: var(--purple)
+    }
+
+    .feat-ic.red {
+      background: var(--red-lt);
+      color: var(--red)
+    }
+
+    .feat h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px
+    }
+
+    .feat p {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5
+    }
+
+    /* STUDIO */
+    #studio {
+      display: none;
+      height: calc(100vh - 54px);
+      flex-direction: column
+    }
+
+    #studio.on {
+      display: flex
+    }
+
+    /* TOOLBAR */
+    .tb {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0
+    }
+
+    .tb-grp {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+      flex-shrink: 0
+    }
+
+    .tbb {
+      background: none;
+      border: none;
+      color: var(--text2);
+      padding: 7px 12px;
+      border-radius: var(--rxs);
+      font-size: 13px;
+      font-family: var(--fn);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--tr);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0
+    }
+
+    .tbb:hover {
+      background: var(--surface2);
+      color: var(--text)
+    }
+
+    .tbb.a {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .tbb.a:hover {
+      background: var(--accent-dk)
+    }
+
+    .tbb.g {
+      background: var(--green-lt);
+      color: var(--green)
+    }
+
+    .tbb.g:hover {
+      background: #dcfce7
+    }
+
+    .tbb.o {
+      background: var(--orange-lt);
+      color: var(--orange)
+    }
+
+    .tbb.o:hover {
+      background: #fee2c5
+    }
+
+    .tbb.r {
+      background: var(--red-lt);
+      color: var(--red)
+    }
+
+    .tbb.r:hover {
+      background: #fecaca
+    }
+
+    .tb-flex {
+      flex: 1
+    }
+
+    .cnt-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      font-family: var(--mono);
+      flex-shrink: 0
+    }
+
+    /* STUDIO BODY */
+    .sb {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 272px 1fr 292px;
+      overflow: hidden
+    }
+
+    /* MOBILE RESPONSIVE PANEL TOGGLING */
+    @media (max-width: 900px) {
+      .sb {
+        grid-template-columns: 250px 1fr;
+      }
+
+      .rp {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hdr-logo-ic {
+        width: 26px;
+        height: 26px;
+        font-size: 11px;
+      }
+
+      .hdr {
+        padding: 0 12px;
+        gap: 10px;
+      }
+
+      .sb {
+        display: block;
+        position: relative;
+      }
+
+      .csd,
+      .cp,
+      .rp {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100%;
+        background: var(--surface);
+        z-index: 10;
+        display: none !important;
+      }
+
+      #studio.v-list .csd {
+        display: flex !important;
+        z-index: 20;
+      }
+
+      #studio.v-edit .cp {
+        display: flex !important;
+        z-index: 20;
+      }
+
+      #studio.v-details .rp {
+        display: flex !important;
+        z-index: 20;
+      }
+
+      .tb {
+        padding: 0 8px;
+        gap: 4px;
+        overflow-x: auto;
+      }
+
+      .tbb {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .tbb i {
+        font-size: 14px;
+      }
+
+      .tbb span {
+        display: none;
+      }
+
+      /* Hide labels on mobile to save space */
+      .tbb i {
+        margin: 0;
+      }
+
+      .tb-back {
+        display: flex !important;
+        margin-right: 4px;
+      }
+
+      .cnt-badge {
+        display: none;
+        /* Hide badge on mobile to save space */
+      }
+
+      .fr label {
+        font-size: 11px;
+      }
+
+      .ec-hdr {
+        gap: 10px;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+      }
+
+      .ec-av {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+      }
+    }
+
+    .tb-back {
+      display: none;
+      background: var(--surface2);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+
+
+    /* LEFT SIDEBAR */
+    .csd {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .csd-srch {
+      padding: 10px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sw {
+      position: relative
+    }
+
+    .sw i {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 12px;
+      pointer-events: none
+    }
+
+    .sw input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--rxs);
+      padding: 8px 9px 8px 29px;
+      font-size: 13px;
+      font-family: var(--fn);
+      color: var(--text);
+      outline: none;
+      transition: var(--tr)
+    }
+
+    .sw input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .1)
+    }
+
+    .sw input::placeholder {
+      color: var(--text3)
+    }
+
+    .csd-meta {
+      padding: 7px 12px;
+      font-size: 10px;
+      color: var(--text3);
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2)
+    }
+
+    .cl {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative
+    }
+
+    .vs {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      pointer-events: none
+    }
+
+    .vc {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%
+    }
+
+    .ci {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      cursor: pointer;
+      gap: 9px;
+      border-bottom: 1px solid var(--border);
+      height: 58px;
+      transition: background .1s;
+      border-left: 3px solid transparent
+    }
+
+    .ci:hover {
+      background: var(--surface2)
+    }
+
+    .ci.act {
+      background: var(--accent-lt);
+      border-left-color: var(--accent)
+    }
+
+    .cav {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rxs);
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text2);
+      flex-shrink: 0;
+      font-family: var(--mono);
+      text-transform: uppercase
+    }
+
+    .ci.act .cav {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .ci-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .ci-nm {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .ci-sb {
+      font-size: 12px;
+      color: var(--text3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px
+    }
+
+    .ci.act .ci-nm {
+      color: var(--accent)
+    }
+
+    .el {
+      padding: 28px;
+      text-align: center;
+      color: var(--text3)
+    }
+
+    .el i {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: block
+    }
+
+    .el p {
+      font-size: 12px
+    }
+
+    /* CENTER */
+    .cp {
+      background: var(--bg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .ns {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--text3);
+      padding: 40px;
+      text-align: center
+    }
+
+    .ns-ic {
+      width: 68px;
+      height: 68px;
+      background: var(--surface);
+      border: 2px dashed var(--border2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px
+    }
+
+    .ns h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text2)
+    }
+
+    .ns p {
+      font-size: 12px
+    }
+
+    .ec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 26px;
+      width: 100%;
+      max-width: 540px;
+      margin: 22px;
+      box-shadow: var(--sh-sm)
+    }
+
+    .ec-hdr {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .ec-av {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--rsm);
+      background: var(--accent-lt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--mono);
+      flex-shrink: 0;
+      text-transform: uppercase
+    }
+
+    .ec-ht h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 2px
+    }
+
+    .ec-ht p {
+      font-size: 13px;
+      color: var(--text3)
+    }
+
+    .fs {
+      margin-bottom: 20px
+    }
+
+    .fs-t {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text3);
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .fr {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px
+    }
+
+    .fr label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .fi {
+      position: relative
+    }
+
+    .fi i {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 11px;
+      pointer-events: none
+    }
+
+    .fi input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--rxs);
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: var(--fn);
+      color: var(--text);
+      outline: none;
+      background: var(--surface);
+      transition: var(--tr)
+    }
+
+    .fi input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .1)
+    }
+
+    .fi input::placeholder {
+      color: var(--text3)
+    }
+
+    .fi.ic input {
+      padding-right: 28px
+    }
+
+    .fa {
+      display: flex;
+      gap: 7px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: var(--rxs);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--fn);
+      cursor: pointer;
+      border: none;
+      transition: var(--tr);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .bp {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .bp:hover {
+      background: var(--accent-dk)
+    }
+
+    .bgs {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text2)
+    }
+
+    .bgs:hover {
+      background: var(--surface2)
+    }
+
+    .bd {
+      background: var(--red-lt);
+      color: var(--red);
+      border: 1px solid #fecaca
+    }
+
+    .bd:hover {
+      background: #fecaca
+    }
+
+    .sov {
+      font-size: 12px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity .3s;
+      margin-left: 4px
+    }
+
+    .sov.on {
+      opacity: 1
+    }
+
+    /* RIGHT PANEL */
+    .rp {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto
+    }
+
+    .rp-e {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text3);
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+      font-size: 12px
+    }
+
+    .rs {
+      padding: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .rs-t {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text3);
+      margin-bottom: 10px
+    }
+
+    .di {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .di:last-child {
+      border-bottom: none
+    }
+
+    .di-ic {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      background: var(--surface2);
+      color: var(--text2)
+    }
+
+    .di-l {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 600;
+      text-transform: uppercase
+    }
+
+    .di-v {
+      font-size: 13px;
+      color: var(--text);
+      word-break: break-all;
+      margin-top: 1px
+    }
+
+    .di-v.lnk {
+      color: var(--accent);
+      cursor: pointer
+    }
+
+    .di-v.lnk:hover {
+      text-decoration: underline
+    }
+
+    .qa {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .qb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: var(--rxs);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--fn);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--tr)
+    }
+
+    .qb:hover {
+      background: var(--border)
+    }
+
+    .qb i {
+      width: 14px;
+      text-align: center;
+      color: var(--text3);
+      font-size: 11px
+    }
+
+    .qb.dan {
+      color: var(--red);
+      border-color: #fecaca;
+      background: var(--red-lt)
+    }
+
+    .qb.dan:hover {
+      background: #fecaca
+    }
+
+    .qb.dan i {
+      color: var(--red)
+    }
+
+    /* LOADER */
+    .ldr {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(3px)
+    }
+
+    .ldr.on {
+      display: flex
+    }
+
+    .ldr-box {
+      background: var(--surface);
+      border-radius: var(--r);
+      padding: 28px 32px 24px;
+      text-align: center;
+      box-shadow: var(--sh-lg);
+      width: 320px;
+      max-width: 92vw
+    }
+
+    .ldr-ic {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-lt);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      font-size: 18px;
+      color: var(--accent)
+    }
+
+    .ldr-ic i {
+      animation: pulse 1.1s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.18)
+      }
+    }
+
+    .ldr-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px
+    }
+
+    .ldr-sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 16px;
+      min-height: 18px
+    }
+
+    .prog-wrap {
+      background: var(--border);
+      border-radius: 999px;
+      height: 5px;
+      overflow: hidden;
+      margin-bottom: 8px
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      border-radius: 999px;
+      width: 0%;
+      transition: width .25s ease
+    }
+
+    .prog-fill.ind {
+      animation: ind 1.3s ease-in-out infinite;
+      width: 35% !important
+    }
+
+    @keyframes ind {
+      0% {
+        transform: translateX(-150%)
+      }
+
+      100% {
+        transform: translateX(420%)
+      }
+    }
+
+    .prog-pct {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--mono)
+    }
+
+    /* TOAST */
+    .tc {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: var(--rsm);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--sh-lg);
+      animation: tIn .18s ease;
+      max-width: 300px
+    }
+
+    .toast.success {
+      background: #14532d
+    }
+
+    .toast.error {
+      background: #7f1d1d
+    }
+
+    .toast.warning {
+      background: #78350f
+    }
+
+    @keyframes tIn {
+      from {
+        transform: translateX(14px);
+        opacity: 0
+      }
+    }
+
+    @keyframes tOut {
+      to {
+        opacity: 0;
+        transform: translateY(5px)
+      }
+    }
+
+    .toast.out {
+      animation: tOut .18s ease forwards
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .42);
+      z-index: 500;
+      align-items: center;
+      justify-content: center
+    }
+
+    .modal-bg.on {
+      display: flex
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--r);
+      padding: 22px;
+      min-width: 260px;
+      box-shadow: var(--sh-lg)
+    }
+
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .modal-hdr h3 {
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    .mc-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 15px
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 10px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text3)
+    }
+
+    #vcfInput {
+      display: none
+    }
+
+    @media(max-width:900px) {
+      .sb {
+        grid-template-columns: 240px 1fr
+      }
+
+      .rp {
+        display: none
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .feats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:600px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .feats {
+        grid-template-columns: 1fr
+      }
+
+      .sb {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav {
+        display: none !important;
+        /* flex-direction: row; */
+        /* gap: 8px; */
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <input type="file" id="vcfInput" accept=".vcf,.vcard,.xlsx,.xls,.csv,.txt" multiple>
+
+  <!-- HEADER -->
+  <header class="header">
+    <a href="index.html" class="logo">
+      <img src="img/icon.png" alt="Ceraview Logo">
+    </a>
+    <nav id="header-right">
+      <a href="index.html">Home</a>
+      <a href="free-csv-viewer-online.html">CSV Editor</a>
+      <a href="free-xlsx-viewer-online.html">XLSX</a>
+      <a href="free-vcf-viewer-online.html" class="active">VCF</a>
+      <a href="online-word-editor.html">Word</a>
+      <a href="sketch-board.html">Sketch</a>
+      <a href="notepad.html">Notepad</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" title="Open menu" aria-label="Toggle menu">☰</button>
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </header>
+  <header class="hdr">
+    <div class="hdr-logo" onclick="goHome()">
+      <div class="hdr-logo-ic"><i class="fas fa-address-card"></i></div>
+      VCF Studio
+    </div>
+    <div class="hdr-sep"></div>
+    <button class="tbb" onclick="printAll()"><i class="fas fa-print"></i> <span>Print</span></button> <button
+      class="hdr-btn" onclick="$('vcfInput').click()"><i class="fas fa-upload"></i> Import VCF</button>
+    <button class="hdr-btn" id="btnExport" style="display:none" onclick="openExportModal()"><i
+        class="fas fa-download"></i> Export</button>
+    <button class="hdr-btn prim" id="btnAdd" onclick="addNew()"><i class="fas fa-plus"></i> Create New</button>
+  </header>
+
+  <!-- LANDING -->
+  <div id="landing">
+    <div class="landing-wrap">
+      <div class="stats-row">
+        <div class="sc c-blue">
+          <div class="sc-lbl">Total Contacts</div>
+          <div class="sc-val" id="stC">0</div>
+          <div class="sc-sub" id="stCs">No files loaded</div>
+        </div>
+        <div class="sc c-green">
+          <div class="sc-lbl">Files Loaded</div>
+          <div class="sc-val" id="stF">0</div>
+          <div class="sc-sub" id="stFs">This session</div>
+        </div>
+        <div class="sc c-orange">
+          <div class="sc-lbl">Duplicates</div>
+          <div class="sc-val" id="stD">0</div>
+          <div class="sc-sub" id="stDs">None found</div>
+        </div>
+        <div class="sc c-purple">
+          <div class="sc-lbl">Data Size</div>
+          <div class="sc-val" id="stSz">0 B</div>
+          <div class="sc-sub">Total loaded</div>
+        </div>
+      </div>
+      <div class="hero">
+        <h1>Manage your <span>contacts</span> effortlessly</h1>
+        <p>Open, edit, search and export VCF files — fully in-browser. Nothing leaves your device.</p>
+      </div>
+      <div class="dz" id="dz" onclick="$('vcfInput').click()">
+        <div class="dz-bg"></div>
+        <div class="dz-inner">
+          <div class="dz-ic"><i class="fas fa-file-import"></i></div>
+          <h3>Drop your VCF files here</h3>
+          <p>Drag &amp; drop one or multiple .vcf / .vcard files</p>
+          <button class="dz-btn" onclick="event.stopPropagation();$('vcfInput').click()"><i
+              class="fas fa-folder-open"></i> Browse Files</button>
+          <button class="dz-btn" style="margin-left:8px;background:var(--green);color:#fff"
+            onclick="event.stopPropagation();addNew();"><i class="fas fa-plus-circle"></i> Create New</button>
+          <span class="dz-hint">Supports .vcf, .csv, .xlsx, .txt &middot; Multiple files &middot; All data stays in your
+            browser</span>
+        </div>
+      </div>
+      <div class="feats">
+        <div class="feat">
+          <div class="feat-ic blue"><i class="fas fa-search"></i></div>
+          <div>
+            <h4>Instant Search</h4>
+            <p>Search names, phones, emails and companies in real-time.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ic green"><i class="fas fa-file-excel"></i></div>
+          <div>
+            <h4>Export CSV / Excel</h4>
+            <p>Download contacts as XLSX, CSV or VCF instantly.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ic orange"><i class="fas fa-layer-group"></i></div>
+          <div>
+            <h4>Duplicate Detection</h4>
+            <p>Find contacts with matching emails or phone numbers.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ic purple"><i class="fas fa-edit"></i></div>
+          <div>
+            <h4>Inline Editing</h4>
+            <p>Click any contact to edit and save changes instantly.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ic blue"><i class="fas fa-plus-circle"></i></div>
+          <div>
+            <h4>Add New Contacts</h4>
+            <p>Create contacts from scratch and export as VCF.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ic red"><i class="fas fa-shield-alt"></i></div>
+          <div>
+            <h4>100% Private</h4>
+            <p>Everything runs in your browser. No uploads, no tracking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDIO -->
+  <div id="studio" class="v-list">
+    <div class="tb">
+      <div class="tb-back" onclick="switchView('list')" title="Back to list"><i class="fas fa-chevron-left"></i></div>
+      <div class="tb-grp">
+        <button class="tbb a" onclick="$('vcfInput').click()"><i class="fas fa-upload"></i> <span>Import</span></button>
+        <button class="tbb g" onclick="addNew()"><i class="fas fa-plus"></i> <span>New</span></button>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-grp">
+        <button class="tbb" onclick="doSave()"><i class="fas fa-save" style="color:var(--accent)"></i>
+          <span>Save</span></button>
+        <button class="tbb" onclick="doExportVCF()"><i class="fas fa-address-card"></i> <span>VCF</span></button>
+        <button class="tbb" onclick="doExportCSV()"><i class="fas fa-file-csv"></i> <span>CSV</span></button>
+        <button class="tbb" onclick="doExportExcel()"><i class="fas fa-file-excel"></i> <span>Excel</span></button>
+        <button class="tbb" onclick="doExportPDF()"><i class="fas fa-file-pdf" style="color:var(--red)"></i>
+          <span>PDF</span></button>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-grp">
+        <button class="tbb o" onclick="findDupes()"><i class="fas fa-layer-group"></i> <span>Find
+            Duplicates</span></button>
+        <button class="tbb r" onclick="clearAll()"><i class="fas fa-trash"></i> <span>Clear All</span></button>
+      </div>
+      <div class="tb-flex"></div>
+      <span class="cnt-badge" id="cntBadge">0 contacts</span>
+    </div>
+
+    <div class="sb">
+      <!-- Left -->
+      <div class="csd">
+        <div class="csd-srch">
+          <div class="sw">
+            <i class="fas fa-search"></i>
+            <input type="text" id="srchIn" placeholder="Search contacts…">
+          </div>
+        </div>
+        <div class="csd-meta" id="sdMeta">All Contacts</div>
+        <div class="cl" id="clWrap">
+          <div class="vs" id="vSpacer"></div>
+          <div class="vc" id="vContent"></div>
+        </div>
+      </div>
+      <!-- Center -->
+      <div class="cp">
+        <div class="ns" id="noSel">
+          <div class="ns-ic"><i class="fas fa-address-book"></i></div>
+          <h3>No contact selected</h3>
+          <p>Click a contact on the left to view and edit.</p>
+        </div>
+        <div class="ec" id="editCard" style="display:none">
+          <div class="ec-hdr">
+            <div style="position:relative">
+              <div class="ec-av" id="ecAv" onclick="$('photoIn').click()" title="Change photo"
+                style="cursor:pointer;overflow:hidden">?</div>
+              <button id="btnRemPhoto" onclick="removePhoto()"
+                style="display:none;position:absolute;bottom:-5px;right:-5px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:10px;cursor:pointer;box-shadow:var(--sh-sm)"
+                title="Remove photo"><i class="fas fa-times"></i></button>
+            </div>
+            <input type="file" id="photoIn" accept="image/*" style="display:none">
+
+
+            <div class="ec-ht">
+              <h2 id="ecName">Contact</h2>
+              <p id="ecSub">Edit details below</p>
+            </div>
+          </div>
+          <div class="fs">
+            <div class="fs-t">Basic Info</div>
+            <div class="fr"><label>Full Name</label>
+              <div class="fi"><input id="fn" type="text" placeholder="Full name"></div>
+            </div>
+            <div class="fr"><label>Company</label>
+              <div class="fi ic"><input id="fc" type="text" placeholder="Company / Organization"><i
+                  class="fas fa-building"></i></div>
+            </div>
+            <div class="fr"><label>Job Title</label>
+              <div class="fi"><input id="ft" type="text" placeholder="Job title / Role"></div>
+            </div>
+          </div>
+          <div class="fs">
+            <div class="fs-t">Contact</div>
+            <div class="fr"><label>Phone</label>
+              <div class="fi ic"><input id="fp" type="text" placeholder="Phone number"><i class="fas fa-phone"></i>
+              </div>
+            </div>
+            <div class="fr"><label>Email</label>
+              <div class="fi ic"><input id="fe" type="email" placeholder="Email address"><i class="fas fa-envelope"></i>
+              </div>
+            </div>
+            <div class="fr"><label>Address</label>
+              <div class="fi ic"><input id="fadr" type="text" placeholder="Physical address"><i
+                  class="fas fa-map-marker-alt"></i></div>
+            </div>
+          </div>
+          <div class="fa">
+            <button class="btn bp" onclick="saveC()"><i class="fas fa-check"></i> Save</button>
+            <button class="btn bgs" onclick="cancelC()">Cancel</button>
+            <div style="flex:1"></div>
+            <span class="sov" id="saveOk"><i class="fas fa-check-circle"></i> Saved</span>
+            <button class="btn bd" onclick="deleteC()" title="Delete"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+      <!-- Right -->
+      <div class="rp">
+        <div class="rp-e" id="rpE"><i class="fas fa-address-card" style="font-size:26px;color:var(--border2)"></i>
+          <p>Select a contact</p>
+        </div>
+        <div id="rpC" style="display:none">
+          <div class="rs">
+            <div class="rs-t">Contact Details</div>
+            <div class="di">
+              <div class="di-ic"><i class="fas fa-phone"></i></div>
+              <div>
+                <div class="di-l">Phone</div>
+                <div class="di-v" id="dp">—</div>
+              </div>
+            </div>
+            <div class="di">
+              <div class="di-ic"><i class="fas fa-envelope"></i></div>
+              <div>
+                <div class="di-l">Email</div>
+                <div class="di-v lnk" id="de" onclick="mailto()">—</div>
+              </div>
+            </div>
+            <div class="di">
+              <div class="di-ic"><i class="fas fa-building"></i></div>
+              <div>
+                <div class="di-l">Company</div>
+                <div class="di-v" id="dc">—</div>
+              </div>
+            </div>
+            <div class="di">
+              <div class="di-ic"><i class="fas fa-briefcase"></i></div>
+              <div>
+                <div class="di-l">Job Title</div>
+                <div class="di-v" id="dj">—</div>
+              </div>
+            </div>
+            <div class="di">
+              <div class="di-ic"><i class="fas fa-map-marker-alt"></i></div>
+              <div>
+                <div class="di-l">Address</div>
+                <div class="di-v" id="da">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="rs">
+            <div class="rs-t">Actions</div>
+            <div class="qa" id="rpActions">
+              <button class="qb" onclick="switchView('edit')"
+                style="background:var(--accent);color:#fff;border-color:var(--accent)"><i class="fas fa-edit"
+                  style="color:#fff"></i> Edit Contact</button>
+              <button class="qb" id="btnAddPhotoAction" onclick="$('photoIn').click()"><i class="fas fa-camera"></i> Add
+                Profile Photo</button>
+              <button class="qb" onclick="dupC()"><i class="fas fa-copy"></i> Duplicate Contact</button>
+
+              <button class="qb" onclick="exportOne()"><i class="fas fa-file-export"></i> Export as VCF</button>
+              <button class="qb" onclick="copyVC()"><i class="fas fa-clipboard"></i> Copy vCard</button>
+              <button class="qb dan" onclick="deleteC()"><i class="fas fa-trash"></i> Delete Contact</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-bg" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3>Export Contacts</h3><button class="mc-btn" onclick="closeExportModal()"><i
+            class="fas fa-times"></i></button>
+      </div>
+      <div class="qa">
+        <button class="qb" onclick="doSave();closeExportModal()"><i class="fas fa-save" style="color:var(--accent)"></i>
+          Save Contacts (.vcf)</button>
+        <button class="qb" onclick="doExportVCF();closeExportModal()"><i class="fas fa-address-card"
+            style="color:var(--accent)"></i> Export as VCF</button>
+        <button class="qb" onclick="doExportCSV();closeExportModal()"><i class="fas fa-file-csv"
+            style="color:var(--green)"></i> Export as CSV</button>
+        <button class="qb" onclick="doExportExcel();closeExportModal()"><i class="fas fa-file-excel"
+            style="color:var(--green)"></i> Export as Excel (.xlsx)</button>
+        <button class="qb" onclick="doExportPDF();closeExportModal()"><i class="fas fa-file-pdf"
+            style="color:var(--red)"></i> Export as PDF Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADER -->
+  <div class="ldr" id="ldr">
+    <div class="ldr-box">
+      <div class="ldr-ic"><i class="fas fa-address-card"></i></div>
+      <div class="ldr-title" id="ldrTitle">Reading file…</div>
+      <div class="ldr-sub" id="ldrSub"></div>
+      <div class="prog-wrap">
+        <div class="prog-fill" id="progFill"></div>
+      </div>
+      <div class="prog-pct" id="progPct">0%</div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="tc" id="tc"></div>
+
+  <section class="section" aria-labelledby="vcf-heading">
+    <h2 class="sec-title" id="vcf-heading">VCF File Viewer & Editor Online</h2>
+
+    <div
+      style="max-width:740px;color:var(--text2);font-size:14.5px;line-height:1.8;display:flex;flex-direction:column;gap:16px">
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">What is a VCF (vCard) File?</h2>
+      <p>
+        A VCF file, also known as a vCard file, is a standard format used to store contact information.
+        Each VCF file can contain one or multiple contacts with detailed information.
+      </p>
+
+      <p>A typical VCF file may include:</p>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
+        <li>Full Name</li>
+        <li>Phone Numbers</li>
+        <li>Email Addresses</li>
+        <li>Company Information</li>
+        <li>Address Details</li>
+        <li>Website Links</li>
+        <li>Notes and Additional Contact Data</li>
+      </ul>
+
+      <p>
+        VCF files are commonly used when exporting contacts from:
+      </p>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
+        <li>Android Phones</li>
+        <li>iPhones</li>
+        <li>Gmail Contacts</li>
+        <li>Outlook Address Books</li>
+      </ul>
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Problem with Opening VCF Files</h2>
+      <p>
+        Opening and editing VCF files is not always easy because many devices and operating systems
+        do not support them directly. Users often struggle to view or modify contact data without
+        installing additional software.
+      </p>
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Open VCF Files Online – No Installation Required</h2>
+      <p>
+        Ceraview provides a free online VCF Viewer & Editor that allows you to open, view, edit,
+        and manage VCF contact files directly in your browser. No installation is required on
+        your PC or mobile device.
+      </p>
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Why Use an Online VCF Viewer?</h2>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
+        <li>No software installation required</li>
+        <li>Upload and view contacts instantly</li>
+        <li>Edit contact details directly in the browser</li>
+        <li>Works on all devices (desktop, tablet, and mobile)</li>
+      </ul>
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Easy Contact Editing</h2>
+      <p>
+        The Ceraview VCF editor allows you to modify contact information such as names,
+        phone numbers, and email addresses directly from your browser with a simple interface.
+      </p>
+
+      <h2 style="color:var(--text);font-size:17px;font-weight:600">Work on Any Device</h2>
+      <p>
+        Ceraview works seamlessly across all devices, including desktops, laptops, tablets,
+        and smartphones, making it easy to manage your contacts anywhere.
+      </p>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-column">
+        <h3>Editor And Viewer Tool</h3>
+        <ul>
+          <li><a href="free-csv-viewer-online.html">CSV Editor</a></li>
+          <li><a href="free-xlsx-viewer-online.html">XLSX Editor</a></li>
+          <li><a href="free-vcf-viewer-online.html">VCF Viewer and Editor</a></li>
+          <li><a href="online-word-editor.html">Word Editor</a></li>
+          <!-- <li><a href="odp-viewer-editor.html">ODP Editor</a></li> -->
+          <li><a href="notepad.html">Notepad</a></li>
+          <li><a href="sketch-board.html">Sketch Board</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html">Terms of Service</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h3>Connect with Us</h3>
+        <ul>
+          <li><a href="https://www.facebook.com/ceraview" target="_blank">Facebook</a></li>
+          <li><a href="https://www.threads.com/@ceraview" target="_blank">Threads</a></li>
+          <li><a href="https://www.instagram.com/ceraview" target="_blank">Instagram</a></li>
+          <li><a href="https://x.com/ceraview" target="_blank">X (Twitter)</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-logo">
+        <img src="img/footer-icon.png" alt="Footer Logo">
+      </div>
+      <div class="footer-links">
+        <p>&copy; 2026 Ceraview. All Rights Reserved.</p>
+        <p>
+          <a href="privacy-policy.html">Privacy Policy</a> |
+          <a href="terms-of-service.html">Terms of Service</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+
+    'use strict';
+
+    function $(id) { return document.getElementById(id); }
+
+
+    /* STATE */
+    let contacts = [];
+    let filtered = [];
+    let selId = null;
+    let nxtId = 0;
+    let totalBytes = 0;
+    let filesLoaded = 0;
+
+    const MAX_IMPORT_FILES = 100;
+    const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+    const MAX_CONTACTS = 100000;
+    const MAX_FIELD_LEN = 500;
+    const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
+
+    const ITEM_H = 58;
+    const OVER = 8;
+
+    function trimField(v, maxLen) {
+      return String(v == null ? '' : v).trim().slice(0, maxLen || MAX_FIELD_LEN);
+    }
+    function sanitizeImageDataUrl(value) {
+      const s = String(value || '').trim();
+      if (!s) return null;
+      const m = s.match(/^data:image\/(png|jpe?g|gif|webp);base64,([a-zA-Z0-9+/=]+)$/i);
+      return m ? s : null;
+    }
+    function normalizePhone(v) {
+      const raw = String(v || '').trim();
+      if (!raw) return '';
+      const cleaned = raw.replace(/[^\d+\-() ]/g, '').replace(/\s{2,}/g, ' ');
+      return cleaned.slice(0, 40);
+    }
+    function normalizeEmail(v) {
+      const raw = String(v || '').trim().toLowerCase();
+      if (!raw) return '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)) return '';
+      return raw.slice(0, 254);
+    }
+    function normalizeContact(input) {
+      const c = input || {};
+      const phones = (Array.isArray(c.phones) ? c.phones : [c.phones]).map(normalizePhone).filter(Boolean);
+      const emails = (Array.isArray(c.emails) ? c.emails : [c.emails]).map(normalizeEmail).filter(Boolean);
+      return {
+        name: trimField(c.name || 'Unknown Contact', 120) || 'Unknown Contact',
+        phones: Array.from(new Set(phones)).slice(0, 5),
+        emails: Array.from(new Set(emails)).slice(0, 5),
+        company: trimField(c.company, 180),
+        jobTitle: trimField(c.jobTitle, 180),
+        address: trimField(c.address, 400),
+        note: trimField(c.note, 1000),
+        photo: sanitizeImageDataUrl(c.photo)
+      };
+    }
+    function applyAvatar(el, contact, options) {
+      el.innerHTML = '';
+      const c = normalizeContact(contact);
+      const size = options && options.size ? options.size : 100;
+      const rounded = options && options.rounded ? options.rounded : '50%';
+      if (c.photo) {
+        const img = document.createElement('img');
+        img.src = c.photo;
+        img.alt = 'Profile photo';
+        img.style.width = size + 'px';
+        img.style.height = size + 'px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = rounded;
+        el.appendChild(img);
+      } else {
+        el.textContent = ini(c.name);
+      }
+    }
+
+
+    /* NAVIGATION */
+    function switchView(v) {
+      const s = $('studio');
+      s.classList.remove('v-list', 'v-edit', 'v-details');
+      s.classList.add('v-' + v);
+    }
+
+
+    /* PROGRESS */
+    const ldrEl = $('ldr');
+    const ldrTitle = $('ldrTitle');
+    const ldrSub = $('ldrSub');
+    const progFill = $('progFill');
+    const progPct = $('progPct');
+
+    function setProg(pct) {
+      if (pct == null) {
+        progFill.classList.add('ind');
+        progFill.style.width = '0%';
+        progPct.textContent = '';
+      } else {
+        progFill.classList.remove('ind');
+        const v = Math.min(100, Math.max(0, pct));
+        progFill.style.width = v + '%';
+        progPct.textContent = Math.round(v) + '%';
+      }
+    }
+    function showLdr(title, sub, pct) {
+      ldrTitle.textContent = title || 'Processing…';
+      ldrSub.textContent = sub || '';
+      setProg(pct);
+      ldrEl.classList.add('on');
+    }
+    function hideLdr() {
+      setProg(100);
+      setTimeout(() => { ldrEl.classList.remove('on'); setProg(0); }, 350);
+    }
+
+    /* FILE INPUT */
+    $('vcfInput').addEventListener('change', e => {
+      const files = Array.from(e.target.files);
+      if (files.length) handleFiles(files);
+      e.target.value = '';
+    });
+
+    /* DRAG & DROP */
+    const dzEl = $('dz');
+    ['dragover', 'dragenter'].forEach(ev => dzEl.addEventListener(ev, e => { e.preventDefault(); dzEl.classList.add('over'); }));
+    ['dragleave', 'dragend'].forEach(ev => dzEl.addEventListener(ev, () => dzEl.classList.remove('over')));
+    dzEl.addEventListener('drop', e => {
+      e.preventDefault(); dzEl.classList.remove('over');
+      const files = Array.from(e.dataTransfer.files).filter(f => /\.(vcf|vcard|csv|xlsx|xls|txt)$/i.test(f.name));
+      if (files.length) handleFiles(files);
+      else toast('Please drop .vcf or .vcard files', 'warning');
+    });
+
+    /* HANDLE FILES */
+    function handleFiles(files) {
+      if (files.length > MAX_IMPORT_FILES) {
+        toast('Too many files. Max ' + MAX_IMPORT_FILES + ' files per import.', 'warning');
+        files = files.slice(0, MAX_IMPORT_FILES);
+      }
+      files = files.filter(function (file) {
+        if (file.size <= MAX_FILE_SIZE_BYTES) return true;
+        toast('Skipped large file: ' + file.name, 'warning');
+        return false;
+      });
+      if (!files.length) return;
+      if (contacts.length >= MAX_CONTACTS) {
+        toast('Contact limit reached. Clear some contacts first.', 'error');
+        return;
+      }
+      const total = files.length;
+      let done = 0;
+      const allParsed = [];
+
+      showLdr('Reading file…', `File 1 of ${total}`, 0);
+
+      files.forEach((file, idx) => {
+        totalBytes += file.size;
+        filesLoaded++;
+
+        const isVCF = /\.(vcf|vcard)$/i.test(file.name);
+        const reader = new FileReader();
+
+        reader.onprogress = e => {
+          if (!e.lengthComputable) return;
+          const base = (idx / total) * 100;
+          const share = (1 / total) * 100;
+          const pct = base + (e.loaded / e.total) * share * 0.55;
+          setProg(pct);
+          ldrSub.textContent = 'Reading: ' + file.name;
+        };
+
+        reader.onload = e => {
+          const base = ((idx + 0.55) / total) * 100;
+          setProg(base);
+          ldrTitle.textContent = 'Parsing contacts…';
+          ldrSub.textContent = 'File ' + (idx + 1) + ' of ' + total + ': ' + file.name;
+
+          setTimeout(() => {
+            let parsed = [];
+            try {
+              if (isVCF) {
+                parsed = parseVCF(e.target.result);
+              } else {
+                parsed = parseSheet(e.target.result);
+              }
+              parsed = parsed.map(normalizeContact).filter(c => c.name !== 'Unknown Contact' || c.phones.length || c.emails.length);
+            } catch (err) {
+              console.error(err);
+              toast('Parse error in ' + file.name, 'error');
+            }
+            allParsed.push(...parsed);
+            done++;
+
+            const pct = (done / total) * 100;
+            setProg(pct);
+            ldrSub.textContent = 'Done ' + done + ' of ' + total + (total > 1 ? ' files' : ' file');
+
+            if (done === total) {
+              if (contacts.length + allParsed.length > MAX_CONTACTS) {
+                allParsed.length = Math.max(0, MAX_CONTACTS - contacts.length);
+                toast('Import trimmed to max ' + MAX_CONTACTS.toLocaleString() + ' contacts', 'warning');
+              }
+              const startId = contacts.length;
+              allParsed.forEach((c, i) => { c.id = startId + i; });
+              contacts.push(...allParsed);
+              nxtId = contacts.length;
+              filtered = [...contacts];
+
+              ldrTitle.textContent = 'Done!';
+              ldrSub.textContent = 'Loaded ' + allParsed.length.toLocaleString() + ' contacts';
+
+              setTimeout(() => {
+                hideLdr();
+                openStudio();
+                updateStats();
+                toast('Loaded ' + allParsed.length.toLocaleString() + ' contacts', 'success');
+              }, 400);
+            }
+          }, 25);
+        };
+
+        reader.onerror = () => {
+          done++;
+          toast('Could not read: ' + file.name, 'error');
+          if (done === total) {
+            hideLdr();
+            if (allParsed.length) { openStudio(); updateStats(); }
+          }
+        };
+
+        if (isVCF) reader.readAsText(file, 'UTF-8');
+        else reader.readAsArrayBuffer(file);
+      });
+    }
+
+    /* SHEET PARSER (XLSX, CSV, TXT) */
+    function parseSheet(buffer) {
+      const wb = XLSX.read(buffer, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      if (!data.length) return [];
+
+      const headers = data[0].map(h => String(h || '').toLowerCase().trim());
+      const rows = data.slice(1);
+
+      const mapping = {
+        name: ['name', 'full name', 'display name', 'contact', 'first name', 'last name', 'nama'],
+        phone: ['phone', 'mobile', 'tel', 'telephone', 'cell', 'number', 'contact no', 'contact number', 'telepon', 'phone 1', 'mobile 1'],
+        email: ['email', 'mail', 'e-mail', 'email address', 'surel'],
+        company: ['company', 'organization', 'org', 'business', 'firm', 'perusahaan'],
+        jobTitle: ['job title', 'title', 'role', 'position', 'designation', 'jabatan'],
+        address: ['address', 'street', 'location', 'home address', 'work address', 'city', 'country', 'alamat'],
+        note: ['note', 'notes', 'memo', 'description', 'comments', 'about', 'catatan']
+      };
+
+      const findCol = (keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+
+      const colMap = {
+        name: findCol(mapping.name),
+        phone: findCol(mapping.phone),
+        email: findCol(mapping.email),
+        company: findCol(mapping.company),
+        jobTitle: findCol(mapping.jobTitle),
+        address: findCol(mapping.address),
+        note: findCol(mapping.note)
+      };
+
+      return rows.map(row => {
+        const get = (idx) => idx >= 0 ? String(row[idx] || '').trim() : '';
+        return normalizeContact({
+          name: get(colMap.name) || 'Unknown Contact',
+          phones: get(colMap.phone) ? [get(colMap.phone)] : [],
+          emails: get(colMap.email) ? [get(colMap.email)] : [],
+          company: get(colMap.company),
+          jobTitle: get(colMap.jobTitle),
+          address: get(colMap.address),
+          note: get(colMap.note),
+          photo: null
+        });
+      }).filter(c => c.name !== 'Unknown Contact' || c.phones.length || c.emails.length);
+    }
+
+    /* VCF PARSER */
+    function parseVCF(raw) {
+      const out = [];
+      let cur = null;
+      const text = raw.replace(/\r\n([ \t])/g, '$1').replace(/\n([ \t])/g, '$1');
+      const lines = text.split(/\r?\n/);
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const up = line.toUpperCase();
+
+        if (up.startsWith('BEGIN:VCARD')) {
+          cur = { phones: [], emails: [], name: '', company: '', jobTitle: '', address: '', note: '' };
+          continue;
+        }
+        if (up.startsWith('END:VCARD')) {
+          if (cur) {
+            cur = normalizeContact(cur);
+            if (!cur.name) cur.name = 'Unknown Contact';
+            out.push(cur);
+          }
+          cur = null;
+          continue;
+        }
+        if (!cur) continue;
+
+        const ci = line.indexOf(':');
+        if (ci < 0) continue;
+        const keyFull = line.substring(0, ci);
+        let val = line.substring(ci + 1).trim();
+
+        // Quoted-Printable check
+        const isQP = keyFull.toUpperCase().includes('QUOTED-PRINTABLE') || keyFull.toUpperCase().includes('ENCODING=QP');
+        if (isQP) {
+          // Collect continuation lines (ending with =)
+          while (val.endsWith('=') && i + 1 < lines.length) {
+            val = val.slice(0, -1); // remove trailing =
+            i++;
+            val += lines[i].trim();
+          }
+        }
+        const si = keyFull.indexOf(';');
+        const key = (si < 0 ? keyFull : keyFull.substring(0, si)).toUpperCase();
+
+        switch (key) {
+          case 'FN':
+            cur.name = decV(val);
+            break;
+          case 'N':
+            if (!cur.name) {
+              const p = val.split(';').map(s => decV(s.trim())).filter(Boolean);
+              cur.name = p.length >= 2 ? (p[1] + ' ' + p[0]).trim() : (p[0] || '');
+            }
+            break;
+          case 'TEL':
+            if (val) cur.phones.push(val);
+            break;
+          case 'EMAIL':
+            if (val) cur.emails.push(val);
+            break;
+          case 'ORG':
+            cur.company = decV(val.split(';')[0].trim());
+            break;
+          case 'TITLE':
+            cur.jobTitle = decV(val);
+            break;
+          case 'ADR':
+            cur.address = val.split(';').map(s => s.trim()).filter(Boolean).join(', ');
+            break;
+          case 'NOTE':
+            cur.note = decV(val);
+            break;
+          case 'PHOTO':
+            if (val.startsWith('data:image')) cur.photo = sanitizeImageDataUrl(val);
+            else if (keyFull.includes('BASE64') || keyFull.includes('ENCODING=B') || keyFull.includes('ENCODING=b')) {
+              const type = (keyFull.match(/TYPE=([^;:]+)/i) || [])[1] || 'jpeg';
+              cur.photo = sanitizeImageDataUrl(`data:image/${type.toLowerCase()};base64,${val.trim()}`);
+            }
+            break;
+        }
+      }
+      return out;
+    }
+
+    function decV(v) {
+      if (!v) return '';
+      let s = v;
+      // Quoted-Printable decode (=XX format — common in Hindi/Chinese VCFs)
+      if (s.indexOf('=') !== -1 && /=[0-9A-Fa-f]{2}/.test(s)) {
+        s = s.replace(/=\r?\n/g, ''); // soft line breaks
+        s = s.replace(/=([0-9A-Fa-f]{2})/g, function (m, hex) {
+          return String.fromCharCode(parseInt(hex, 16));
+        });
+        // Convert latin1 bytes to UTF-8 string
+        try {
+          s = decodeURIComponent(escape(s));
+        } catch (e) { }
+      }
+      return s
+        .replace(/\\n/g, '\n')
+        .replace(/\\,/g, ',')
+        .replace(/\\;/g, ';')
+        .replace(/\\\\/g, '\\')
+        .trim();
+    }
+    /* STUDIO */
+    function openStudio() {
+      $('landing').style.display = 'none';
+      $('studio').classList.add('on');
+      $('btnExport').style.display = '';
+      $('btnAdd').style.display = '';
+      renderList();
+    }
+    function goHome() {
+      $('landing').style.display = '';
+      $('studio').classList.remove('on');
+    }
+
+    /* VIRTUAL SCROLL */
+    const clWrap = $('clWrap');
+    const vSpacer = $('vSpacer');
+    const vContent = $('vContent');
+
+    clWrap.addEventListener('scroll', () => requestAnimationFrame(() => renderVirt(filtered)));
+
+    function renderList() {
+      filtered = [...contacts];
+      $('cntBadge').textContent = contacts.length.toLocaleString() + ' contacts';
+      $('sdMeta').textContent = 'All Contacts';
+      vSpacer.style.height = (filtered.length * ITEM_H) + 'px';
+      clWrap.scrollTop = 0;
+      renderVirt(filtered);
+    }
+
+    function renderVirt(list) {
+      vSpacer.style.height = (list.length * ITEM_H) + 'px';
+      if (!list.length) {
+        vContent.innerHTML = '<div class="el"><i class="fas fa-address-book"></i><p>No contacts found</p></div>';
+        vSpacer.style.height = '80px';
+        return;
+      }
+      const st = clWrap.scrollTop;
+      const vh = clWrap.clientHeight || 500;
+      const s = Math.max(0, Math.floor(st / ITEM_H) - OVER);
+      const e = Math.min(list.length - 1, Math.ceil((st + vh) / ITEM_H) + OVER);
+
+      vContent.style.transform = 'translateY(' + (s * ITEM_H) + 'px)';
+      const frag = document.createDocumentFragment();
+      for (let i = s; i <= e; i++) {
+        const c = list[i];
+        const d = document.createElement('div');
+        d.className = 'ci' + (selId === c.id ? ' act' : '');
+        d.dataset.cid = c.id;
+        d.onclick = () => selectC(c.id);
+        const sub = c.phones[0] || c.emails[0] || c.company || '—';
+        const cav = document.createElement('div');
+        cav.className = 'cav';
+        applyAvatar(cav, c, { size: 40, rounded: '50%' });
+        const info = document.createElement('div');
+        info.className = 'ci-info';
+        const nm = document.createElement('div');
+        nm.className = 'ci-nm';
+        nm.textContent = c.name;
+        const sb = document.createElement('div');
+        sb.className = 'ci-sb';
+        sb.textContent = sub;
+        info.appendChild(nm);
+        info.appendChild(sb);
+        d.appendChild(cav);
+        d.appendChild(info);
+        frag.appendChild(d);
+      }
+      vContent.innerHTML = '';
+      vContent.appendChild(frag);
+    }
+
+    /* SEARCH */
+    let srchT;
+    $('srchIn').addEventListener('input', e => {
+      clearTimeout(srchT);
+      srchT = setTimeout(() => {
+        const q = e.target.value.toLowerCase().trim();
+        if (!q) {
+          filtered = [...contacts];
+          $('sdMeta').textContent = 'All Contacts';
+        } else {
+          filtered = contacts.filter(c =>
+            c.name.toLowerCase().includes(q) ||
+            c.phones.some(p => p.includes(q)) ||
+            c.emails.some(m => m.toLowerCase().includes(q)) ||
+            (c.company || '').toLowerCase().includes(q)
+          );
+          $('sdMeta').textContent = filtered.length + ' result' + (filtered.length !== 1 ? 's' : '');
+        }
+        clWrap.scrollTop = 0;
+        renderVirt(filtered);
+      }, 120);
+    });
+
+    /* SELECT */
+    function selectC(id) {
+      selId = id;
+      const c = contacts.find(x => x.id === id);
+      if (!c) return;
+
+      clWrap.querySelectorAll('.ci.act').forEach(el => el.classList.remove('act'));
+      const el = clWrap.querySelector('.ci[data-cid="' + id + '"]');
+      if (el) el.classList.add('act');
+
+      $('noSel').style.display = 'none';
+      $('editCard').style.display = '';
+      if (c.photo) {
+        applyAvatar($('ecAv'), c, { size: 92, rounded: '0' });
+        $('btnRemPhoto').style.display = 'block';
+      } else {
+        $('ecAv').textContent = ini(c.name);
+        $('btnRemPhoto').style.display = 'none';
+      }
+
+      $('ecName').textContent = c.name;
+      $('ecSub').textContent = [c.jobTitle, c.company].filter(Boolean).join(' · ') || 'No details';
+      $('fn').value = c.name || '';
+      $('fc').value = c.company || '';
+      $('ft').value = c.jobTitle || '';
+      $('fp').value = c.phones[0] || '';
+      $('fe').value = c.emails[0] || '';
+      $('fadr').value = c.address || '';
+
+      $('rpE').style.display = 'none';
+      $('rpC').style.display = '';
+
+      // Clear existing large photo/placeholder
+      const ex = $('rpC').querySelector('.rp-av-wrap');
+      if (ex) ex.remove();
+
+      // Always show an avatar at the top of details
+      const avWrap = document.createElement('div');
+      avWrap.className = 'rp-av-wrap';
+      avWrap.style.textAlign = 'center';
+      avWrap.style.marginBottom = '20px';
+      avWrap.style.cursor = 'pointer';
+      avWrap.title = c.photo ? 'Change photo' : 'Add photo';
+      avWrap.onclick = function () { $('photoIn').click(); };
+      const avNode = document.createElement('div');
+      if (c.photo) {
+        applyAvatar(avNode, c, { size: 120, rounded: '12px' });
+        if (avNode.firstChild) avNode.firstChild.style.boxShadow = 'var(--sh)';
+      } else {
+        avNode.className = 'ec-av';
+        avNode.style.width = '120px';
+        avNode.style.height = '120px';
+        avNode.style.fontSize = '36px';
+        avNode.style.margin = '0 auto';
+        avNode.style.position = 'relative';
+        avNode.textContent = ini(c.name);
+      }
+      avWrap.appendChild(avNode);
+      $('rpC').querySelector('.rs-t').before(avWrap);
+
+
+      $('dp').textContent = c.phones[0] || '—';
+
+
+      $('de').textContent = c.emails[0] || '—';
+      $('dc').textContent = c.company || '—';
+      $('dj').textContent = c.jobTitle || '—';
+      $('rpC').querySelector('.di-v#da').textContent = c.address || '—';
+
+      // Toggle 'Add Profile Photo' button in actions list
+      const addPhBtn = $('btnAddPhotoAction');
+      if (addPhBtn) addPhBtn.style.display = c.photo ? 'none' : 'flex';
+
+      // Mobile: switch to details view
+      switchView('details');
+    }
+
+    function mailto() {
+
+      const c = contacts.find(x => x.id === selId);
+      if (c && c.emails[0]) window.open('mailto:' + c.emails[0]);
+    }
+
+    /* SAVE / CANCEL / DELETE */
+    function saveC() {
+      if (selId === null) return;
+      const c = contacts.find(x => x.id === selId);
+      if (!c) return;
+      c.name = $('fn').value.trim() || 'Unknown';
+      c.company = $('fc').value.trim();
+      c.jobTitle = $('ft').value.trim();
+      c.phones = $('fp').value.trim() ? [$('fp').value.trim()] : [];
+      c.emails = $('fe').value.trim() ? [$('fe').value.trim()] : [];
+      c.address = $('fadr').value.trim();
+      Object.assign(c, normalizeContact(c));
+      renderVirt(filtered);
+      selectC(selId);
+      const ok = $('saveOk');
+      ok.classList.add('on');
+      setTimeout(() => ok.classList.remove('on'), 2000);
+      updateStats();
+
+      // Mobile: switch back to details
+      switchView('details');
+    }
+    function cancelC() { if (selId !== null) { selectC(selId); switchView('details'); } else switchView('list'); }
+
+    function deleteC() {
+      if (selId === null) return;
+      if (!confirm('Delete this contact?')) return;
+      contacts = contacts.filter(x => x.id !== selId);
+      contacts.forEach((c, i) => c.id = i);
+      nxtId = contacts.length;
+      filtered = [...contacts];
+      selId = null;
+      $('noSel').style.display = '';
+      $('editCard').style.display = 'none';
+      $('rpE').style.display = '';
+      $('rpC').style.display = 'none';
+      renderVirt(filtered);
+      $('cntBadge').textContent = contacts.length.toLocaleString() + ' contacts';
+      updateStats();
+      toast('Contact deleted', 'success');
+    }
+
+    /* ADD NEW */
+    function addNew() {
+      if (!$('studio').classList.contains('on')) openStudio();
+      const c = { id: nxtId++, name: 'New Contact', phones: [], emails: [], company: '', jobTitle: '', address: '', note: '' };
+      contacts.push(c);
+      filtered = [...contacts];
+      renderVirt(filtered);
+      $('cntBadge').textContent = contacts.length.toLocaleString() + ' contacts';
+
+      // Mobile: switch to edit view
+      switchView('edit');
+
+      setTimeout(() => {
+
+        clWrap.scrollTop = contacts.length * ITEM_H;
+        renderVirt(filtered);
+        selectC(c.id);
+        setTimeout(() => { $('fn').focus(); $('fn').select(); }, 60);
+      }, 30);
+    }
+
+    /* DUPLICATE */
+    function dupC() {
+      if (selId === null) return;
+      const c = contacts.find(x => x.id === selId);
+      if (!c) return;
+      const d = { ...c, id: nxtId++, name: c.name + ' (Copy)', phones: [...c.phones], emails: [...c.emails] };
+      contacts.push(d);
+      filtered = [...contacts];
+      renderVirt(filtered);
+      selectC(d.id);
+      $('cntBadge').textContent = contacts.length.toLocaleString() + ' contacts';
+      toast('Contact duplicated', 'success');
+    }
+
+    /* FIND DUPLICATES */
+    function findDupes() {
+      if (!contacts.length) { toast('No contacts loaded', 'warning'); return; }
+      showLdr('Scanning duplicates…', 'Checking emails and phone numbers', null);
+      setTimeout(() => {
+        const em = new Map(), ph = new Map(), di = new Set();
+        contacts.forEach(c => {
+          c.emails.forEach(e => { const k = e.toLowerCase().trim(); if (k) { if (em.has(k)) { di.add(em.get(k)); di.add(c.id); } else em.set(k, c.id); } });
+          c.phones.forEach(p => { const k = p.replace(/\D/g, ''); if (k.length > 5) { if (ph.has(k)) { di.add(ph.get(k)); di.add(c.id); } else ph.set(k, c.id); } });
+        });
+        hideLdr();
+        if (!di.size) { toast('No duplicates found ✓', 'success'); return; }
+        filtered = contacts.filter(c => di.has(c.id));
+        $('sdMeta').textContent = filtered.length + ' potential duplicates';
+        clWrap.scrollTop = 0;
+        renderVirt(filtered);
+        updateStats();
+        toast('Found ' + di.size + ' potential duplicates', 'warning');
+      }, 200);
+    }
+
+    /* CLEAR ALL */
+    function clearAll() {
+      if (!contacts.length) return;
+      if (!confirm('Delete all ' + contacts.length.toLocaleString() + ' contacts?')) return;
+      contacts = []; filtered = []; selId = null; nxtId = 0;
+      vSpacer.style.height = '0'; vContent.innerHTML = '';
+      $('noSel').style.display = '';
+      $('editCard').style.display = 'none';
+      $('rpE').style.display = '';
+      $('rpC').style.display = 'none';
+      $('cntBadge').textContent = '0 contacts';
+      $('sdMeta').textContent = 'All Contacts';
+      $('srchIn').value = '';
+      updateStats();
+      toast('All contacts cleared', 'success');
+    }
+
+    /* EXPORT - IMPROVED PDF */
+    function doSave() {
+      if (!contacts.length) { toast('No contacts to save', 'warning'); return; }
+      showLdr('Saving contacts…', contacts.length.toLocaleString() + ' contacts', null);
+      setTimeout(() => {
+        dlText(buildVCF(contacts), 'contacts.vcf', 'text/vcard');
+        hideLdr(); toast('Contacts saved (.vcf)', 'success');
+      }, 60);
+    }
+
+    function doExportCSV() {
+      if (!contacts.length) { toast('No contacts to export', 'warning'); return; }
+      showLdr('Exporting CSV…', contacts.length.toLocaleString() + ' contacts', null);
+      setTimeout(() => {
+        const rows = contacts.map(c => ({ Name: c.name, Phone: c.phones.join(' | '), Email: c.emails.join(' | '), Company: c.company, Title: c.jobTitle, Address: c.address }));
+        const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Contacts');
+        XLSX.writeFile(wb, 'contacts.csv');
+        hideLdr(); toast('CSV exported', 'success');
+      }, 60);
+    }
+
+    function doExportExcel() {
+      if (!contacts.length) { toast('No contacts to export', 'warning'); return; }
+      showLdr('Exporting Excel…', contacts.length.toLocaleString() + ' contacts', null);
+      setTimeout(() => {
+        const rows = contacts.map(c => ({ Name: c.name, Phone: c.phones.join(' | '), Email: c.emails.join(' | '), Company: c.company, Title: c.jobTitle, Address: c.address }));
+        const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Contacts');
+        XLSX.writeFile(wb, 'contacts.xlsx');
+        hideLdr(); toast('Excel exported', 'success');
+      }, 60);
+    }
+
+    function doExportVCF() {
+      if (!contacts.length) { toast('No contacts to export', 'warning'); return; }
+      showLdr('Exporting VCF…', contacts.length.toLocaleString() + ' contacts', null);
+      setTimeout(() => {
+        dlText(buildVCF(contacts), 'contacts.vcf', 'text/vcard');
+        hideLdr(); toast('VCF exported', 'success');
+      }, 60);
+    }
+
+    function doExportPDF() {
+      if (!contacts.length) { toast('No contacts to export', 'warning'); return; }
+      showLdr('Exporting PDF…', contacts.length.toLocaleString() + ' contacts', null);
+
+      setTimeout(() => {
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+          // Hindi/Unicode ke liye — characters ko keep karo, jsPDF jo support kare
+          function safeTxt(s) {
+            if (!s) return '';
+            return String(s)
+              .replace(/[\u0000-\u001F\u007F]/g, '') // control chars remove
+              .trim()
+              .substring(0, 80); // too long text truncate
+          }
+
+          doc.setFontSize(16);
+          doc.setTextColor(37, 99, 235);
+          doc.text('Contact List', 14, 15);
+          doc.setFontSize(10);
+          doc.setTextColor(75, 85, 99);
+          doc.text('Total: ' + contacts.length + ' contacts', 14, 22);
+          doc.text('Date: ' + new Date().toLocaleDateString(), 14, 28);
+
+          // Photo ko alag preprocess karo — errors pehle pakdo
+          const processedContacts = contacts.map(c => {
+            let photoData = null;
+            if (c.photo && c.photo.startsWith('data:image')) {
+              try {
+                // Validate karo ki image data sahi hai
+                const parts = c.photo.match(/^data:image\/(jpeg|jpg|png|gif|webp);base64,(.+)$/i);
+                if (parts && parts[2] && parts[2].length > 100) {
+                  photoData = { data: c.photo, type: parts[1].toUpperCase() === 'JPG' ? 'JPEG' : parts[1].toUpperCase() };
+                }
+              } catch (e) {
+                photoData = null;
+              }
+            }
+            return { ...c, _photoData: photoData };
+          });
+
+          doc.autoTable({
+            head: [['#', 'Photo', 'Name', 'Phone', 'Email', 'Company', 'Job Title']],
+            body: processedContacts.map((c, i) => [
+              String(i + 1),
+              '',                          // photo column — blank text, image didDrawCell mein
+              safeTxt(c.name),
+              safeTxt(c.phones[0] || '—'),
+              safeTxt(c.emails[0] || '—'),
+              safeTxt(c.company || '—'),
+              safeTxt(c.jobTitle || '—')
+            ]),
+            startY: 35,
+            theme: 'grid',
+            headStyles: {
+              fillColor: [37, 99, 235],
+              textColor: [255, 255, 255],
+              fontStyle: 'bold',
+              fontSize: 9,
+              cellPadding: 3
+            },
+            bodyStyles: {
+              fontSize: 8,
+              cellPadding: 2,
+              textColor: [15, 23, 42],
+              minCellHeight: 14
+            },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            columnStyles: {
+              0: { cellWidth: 10, halign: 'center' },  // #
+              1: { cellWidth: 16, halign: 'center' },  // photo
+              2: { cellWidth: 45 },                    // name
+              3: { cellWidth: 38 },                    // phone
+              4: { cellWidth: 52 },                    // email
+              5: { cellWidth: 40 },                    // company
+              6: { cellWidth: 35 }                     // job title
+            },
+            margin: { top: 35, right: 10, bottom: 15, left: 10 },
+            didDrawCell: function (data) {
+              if (data.column.index === 1 && data.section === 'body') {
+                const rowIdx = data.row.index;
+                const c = processedContacts[rowIdx];
+                if (!c) return;
+
+                const cx = data.cell.x + data.cell.width / 2;
+                const cy = data.cell.y + data.cell.height / 2;
+                const r = 5;
+
+                if (c._photoData) {
+                  // Photo draw karo — try/catch se crash nahi hoga
+                  try {
+                    const size = 10;
+                    const px = data.cell.x + (data.cell.width - size) / 2;
+                    const py = data.cell.y + (data.cell.height - size) / 2;
+                    doc.addImage(c._photoData.data, c._photoData.type, px, py, size, size);
+                  } catch (e) {
+                    // Photo fail — initials circle draw karo
+                    drawInitials(doc, cx, cy, r, safeTxt(c.name));
+                  }
+                } else {
+                  // No photo — initials circle
+                  drawInitials(doc, cx, cy, r, safeTxt(c.name));
+                }
+              }
+            },
+            didDrawPage: function () {
+              const ph = doc.internal.pageSize.getHeight();
+              doc.setFontSize(7);
+              doc.setTextColor(148, 163, 184);
+              doc.text(
+                'VCF Studio · ceraview.com · Page ' + doc.internal.getCurrentPageInfo().pageNumber,
+                14, ph - 6
+              );
+            }
+          });
+
+          doc.save('contacts.pdf');
+          hideLdr();
+          toast('PDF exported!', 'success');
+        } catch (err) {
+          console.error(err);
+          hideLdr();
+          toast('PDF export failed: ' + err.message, 'error');
+        }
+      }, 100);
+    }
+
+    // Helper function — initials circle draw karna
+    function drawInitials(doc, cx, cy, r, name) {
+      try {
+        const parts = (name || '?').trim().split(/\s+/).filter(Boolean);
+        const initials = parts.length >= 2
+          ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+          : (parts[0] || '?').substring(0, 2).toUpperCase();
+        doc.setFillColor(37, 99, 235);
+        doc.circle(cx, cy, r, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(6);
+        doc.setFont(undefined, 'bold');
+        doc.text(initials, cx, cy + 2, { align: 'center' });
+        doc.setTextColor(15, 23, 42);
+        doc.setFont(undefined, 'normal');
+      } catch (e) { }
+    }
+
+    function exportOne() {
+      if (selId === null) return;
+      const c = contacts.find(x => x.id === selId); if (!c) return;
+      dlText(buildVCF([c]), (c.name.replace(/\s+/g, '_') || 'contact') + '.vcf', 'text/vcard');
+      toast('VCF exported', 'success');
+    }
+
+    function copyVC() {
+      if (selId === null) return;
+      const c = contacts.find(x => x.id === selId); if (!c) return;
+      navigator.clipboard.writeText(buildVCF([c]))
+        .then(() => toast('vCard copied!', 'success'))
+        .catch(() => toast('Clipboard access denied', 'error'));
+    }
+
+    function buildVCF(list) {
+      const L = [];
+      list.forEach(c => {
+        L.push('BEGIN:VCARD', 'VERSION:3.0', 'FN:' + c.name);
+        if (c.photo && c.photo.startsWith('data:image')) {
+          const match = c.photo.match(/^data:image\/([^;]+);base64,(.+)$/);
+          if (match) L.push(`PHOTO;TYPE=${match[1].toUpperCase()};ENCODING=b:${match[2]}`);
+        }
+        c.phones.forEach(p => L.push('TEL;TYPE=CELL:' + p));
+        c.emails.forEach(e => L.push('EMAIL:' + e));
+        if (c.company) L.push('ORG:' + c.company);
+        if (c.jobTitle) L.push('TITLE:' + c.jobTitle);
+        if (c.address) L.push('ADR:' + c.address);
+        if (c.note) L.push('NOTE:' + c.note);
+        L.push('END:VCARD');
+      });
+      return L.join('\r\n') + '\r\n';
+    }
+
+    function dlText(text, name, type) {
+      const blob = new Blob([text], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+        a.remove();
+      }, 1000);
+    }
+
+    /* STATS */
+    function updateStats() {
+      $('stC').textContent = contacts.length.toLocaleString();
+      $('stCs').textContent = contacts.length ? contacts.length.toLocaleString() + ' total' : 'No files loaded';
+      $('stF').textContent = filesLoaded;
+      $('stFs').textContent = filesLoaded + ' file' + (filesLoaded !== 1 ? 's' : '') + ' this session';
+      const s = totalBytes;
+      $('stSz').textContent = s >= 1048576 ? (s / 1048576).toFixed(1) + ' MB' : s >= 1024 ? (s / 1024).toFixed(1) + ' KB' : s + ' B';
+      const em2 = new Map(), ph2 = new Map(), di2 = new Set();
+      contacts.forEach(c => {
+        c.emails.forEach(e => { const k = e.toLowerCase().trim(); if (k) { if (em2.has(k)) { di2.add(em2.get(k)); di2.add(c.id); } else em2.set(k, c.id); } });
+        c.phones.forEach(p => { const k = p.replace(/\D/g, ''); if (k.length > 5) { if (ph2.has(k)) { di2.add(ph2.get(k)); di2.add(c.id); } else ph2.set(k, c.id); } });
+      });
+      $('stD').textContent = di2.size;
+      $('stDs').textContent = di2.size ? di2.size + ' need review' : 'None found';
+    }
+
+    /* EXPORT MODAL */
+    function openExportModal() {
+      const m = $('exportModal'); m.classList.add('on');
+      const h = e => { if (e.target === m) { m.classList.remove('on'); m.removeEventListener('click', h); } };
+      m.addEventListener('click', h);
+    }
+    function closeExportModal() { $('exportModal').classList.remove('on'); }
+
+    /* HELPERS */
+    function ini(name) {
+      const w = (name || '?').trim().split(/\s+/);
+      return w.length >= 2 ? ((w[0][0] || '') + (w[w.length - 1][0] || '')).toUpperCase() : (w[0] || '?').substring(0, 2).toUpperCase();
+    }
+    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function toast(msg, type = '') {
+      const tc = $('tc'), t = document.createElement('div');
+      t.className = 'toast ' + (type || '');
+      const ic = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle' };
+      t.innerHTML = '<i class="fas ' + (ic[type] || 'fa-info-circle') + '"></i> ' + esc(msg);
+      tc.appendChild(t);
+      setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, 3400);
+    }
+
+    /* THEME TOGGLE */
+    document.getElementById("themeToggle").onclick = () => {
+      const h = document.documentElement;
+      h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      document.getElementById("themeIcon").textContent = h.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("theme", h.getAttribute("data-theme"));
+    };
+
+    window.addEventListener("load", () => {
+      const savedTheme = localStorage.getItem("theme") || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      document.getElementById("themeIcon").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    });
+    window.addEventListener('error', function () { hideLdr(); });
+    window.addEventListener('unhandledrejection', function () { hideLdr(); });
+
+    /* PHOTO UPLOAD */
+    $('photoIn').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (selId === null) return;
+      if (!/^image\/(png|jpe?g|gif|webp)$/i.test(file.type || '')) {
+        toast('Only PNG/JPG/GIF/WEBP images are allowed', 'warning');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > MAX_PHOTO_SIZE_BYTES) {
+        toast('Photo too large. Max 5 MB', 'warning');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const c = contacts.find(x => x.id === selId);
+        if (c) {
+          c.photo = sanitizeImageDataUrl(ev.target.result);
+          selectC(selId);
+          renderVirt(filtered);
+          toast('Photo updated!', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    function removePhoto() {
+      if (selId === null) return;
+      const c = contacts.find(x => x.id === selId);
+      if (c) {
+        c.photo = null;
+        selectC(selId);
+        renderVirt(filtered);
+        toast('Photo removed', 'success');
+      }
+    }
+
+    function printAll() {
+      if (!contacts.length) { toast('No contacts to print', 'warning'); return; }
+
+      const rows = contacts.map((c, i) =>
+        (function () {
+          const safePhoto = sanitizeImageDataUrl(c.photo);
+          return '<tr>'
+            + '<td>' + (i + 1) + '</td>'
+            + '<td style="text-align:center">'
+            + (safePhoto
+              ? '<img src="' + safePhoto + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">'
+              : '<div style="width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin:0 auto">' + ini(c.name) + '</div>')
+            + '</td>'
+            + '<td>' + esc(c.name) + '</td>'
+            + '<td>' + esc(c.phones[0] || '—') + '</td>'
+            + '<td>' + esc(c.emails[0] || '—') + '</td>'
+            + '<td>' + esc(c.company || '—') + '</td>'
+            + '<td>' + esc(c.jobTitle || '—') + '</td>'
+            + '<td>' + esc(c.address || '—') + '</td>'
+            + '</tr>';
+        })()
+      ).join('');
+      const css = ''
+        + 'body{font-family:Arial,sans-serif;margin:20px;color:#0f172a}'
+        + 'h2{font-size:16px;margin-bottom:4px}'
+        + '.meta{font-size:11px;color:#64748b;margin-bottom:14px}'
+        + 'table{width:100%;border-collapse:collapse;font-size:11px}'
+        + 'th{background:#2563eb;color:#fff;padding:7px 8px;text-align:left;font-weight:600}'
+        + 'td{padding:6px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}'
+        + 'tr:nth-child(even) td{background:#f8fafc}'
+        + 'tr:hover td{background:#eff6ff}'
+        + '.footer{margin-top:16px;font-size:10px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px}'
+        + '@media print{'
+        + 'body{margin:10px}'
+        + 'tr:hover td{background:none}'
+        + 'thead{display:table-header-group}'
+        + '}';
+
+      const html = '<!DOCTYPE html><html><head><title>Contacts - ' + contacts.length + ' records<\/title>'
+        + '<style>' + css + '<\/style><\/head>'
+        + '<body>'
+        + '<h2>Contact List</h2>'
+        + '<div class="meta">Total: ' + contacts.length + ' contacts &nbsp;|&nbsp; Printed: ' + new Date().toLocaleDateString() + '<\/div>'
+        + '<table>'
+        + '<thead><tr>'
+        + '<th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Company</th><th>Job Title</th><th>Address</th>'
+        + '<\/tr><\/thead>'
+        + '<tbody>' + rows + '<\/tbody>'
+        + '<\/table>'
+        + '<div class="footer">Printed from VCF Studio &middot; ceraview.com<\/div>'
+        + '<\/body><\/html>';
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none';
+      document.body.appendChild(iframe);
+      iframe.onload = function () {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } catch (err) {
+          toast('Print failed', 'error');
+        }
+        setTimeout(function () {
+          document.body.removeChild(iframe);
+          URL.revokeObjectURL(url);
+        }, 1500);
+      };
+      iframe.src = url;
+    }
+  </script>
+</body>
+
+</html>
