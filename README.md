@@ -69,7 +69,7 @@ Ceraview is engineered for search engine visibility:
 ### Local Development
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/ceraview.git
+   git clone https://github.com//siyasoftss-sketch/ceraview.git
    ```
 2. Simply open `index.html` in any modern browser. No server required!
 
